@@ -45,7 +45,9 @@ bin/dev                   # http://localhost:3000
 
 ## 構成
 
-Ruby on Rails 8.1、SQLite、ERB、Hotwire、importmap。Node.js も CSS や JavaScript のビルドも不要です。
+37signals の Campfire / Writebook / Fizzy のような、ビルド不要でシンプルな構成を目指しています。
+
+Ruby on Rails 8.1、SQLite、ERB、Hotwire、importmap。Node.js は使いません。
 スタイルシートは BEM で、`app/assets/stylesheets` にブロックごと（小さなものはまとめて）置いています。
 
 ```sh
