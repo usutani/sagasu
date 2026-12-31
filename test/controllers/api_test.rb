@@ -9,7 +9,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal [ "メンバー", "Claude" ], creator.values_at("editor", "edited_via")
 
     post works_path, headers: bearer("write-token"), as: :json, params: { work: {
-      title: "冬の客", kind: "stage", released_on: "2016年12月", credits_attributes: [ { creator_id: creator["id"], role: "主演" } ],
+      title: "冬の客", kind: "stage", releases_attributes: [ { released_on: "2016年12月", release_type: "staged" } ], credits_attributes: [ { creator_id: creator["id"], role: "主演" } ],
       links_attributes: [ { url: "https://example.com/" } ] } }
     assert_response :created
     assert_equal "2016-12", response.parsed_body["released_on"]
@@ -51,8 +51,20 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal [ "メンバーを候補から選んでください" ], response.parsed_body["errors"]
   end
 
+  test "an agent adds and removes a later release" do
+    work = create_work("灯台守の手紙", "2010-11")
+    patch work_path(work), headers: bearer("write-token"), as: :json, params: { work: {
+      releases_attributes: [ { released_on: "2013-09", release_type: "released", label: "文庫版" } ] } }
+    assert_equal [ "2010-11", "2013-09" ], response.parsed_body["releases"].pluck("released_on")
+    assert_equal "2010-11", response.parsed_body["released_on"]
+
+    patch work_path(work), headers: bearer("write-token"), as: :json, params: { work: {
+      releases_attributes: [ { id: response.parsed_body["releases"][0]["id"], _destroy: true } ] } }
+    assert_equal "2013-09", response.parsed_body["released_on"]
+  end
+
   test "reports errors as JSON" do
-    post works_path, headers: bearer("write-token"), as: :json, params: { work: { title: "", released_on: "いつか" } }
+    post works_path, headers: bearer("write-token"), as: :json, params: { work: { title: "", releases_attributes: [ { released_on: "いつか" } ] } }
     assert_response :unprocessable_entity
     assert_equal 2, response.parsed_body["errors"].size
 

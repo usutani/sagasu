@@ -5,13 +5,15 @@
     <p class="record__kind"><%= t(@work.kind, scope: "work.kinds") %></p>
     <h1 class="record__title"><%= @work.title %></h1>
     <% if @work.reading %><p class="record__reading"><%= @work.reading %></p><% end %>
-    <p class="record__date">
-      <% if @work.released_on %>
-        <%= partial_date(@work.released_on) %> <%= t(@work.release_type, scope: "work.release_types") if @work.release_type %>
-      <% else %>
-        年月不明
-      <% end %>
-    </p>
+    <% if @work.releases.any? %>
+      <ul class="record__dates">
+        <% @work.releases.each do |release| %>
+          <li class="record__date"><%= release_text(release) %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="record__date">年月不明</p>
+    <% end %>
     <%= render "shared/links", links: @work.links %>
   </header>
 

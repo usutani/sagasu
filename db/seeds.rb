@@ -41,6 +41,9 @@ band = Creator.create!(kind: "group", occupation: "バンド",
   [ "夜明けの駅", "film", "2025-05-16", "opened", [ [ hanako, "出演" ] ] ],
   [ "未発表デモ集", "music", nil, nil, [ [ band, "演奏" ] ] ]
 ].each do |title, kind, released_on, release_type, credits|
-  Work.create!(title: title, kind: kind, released_on: released_on, release_type: release_type,
+  Work.create!(title: title, kind: kind, releases_attributes: (released_on ? [ { released_on: released_on, release_type: release_type } ] : []),
     credits_attributes: credits.map { |creator, role| { creator: creator, role: role } })
 end
+
+Work.find_by!(title: "灯台守の手紙", kind: "book").update!(releases_attributes: [ { released_on: "2013-09", release_type: "released", label: "文庫版" } ])
+Work.find_by!(title: "夜明けの駅").update!(releases_attributes: [ { released_on: "2025-11", release_type: "streamed" } ])

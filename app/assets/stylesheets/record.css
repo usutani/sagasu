@@ -18,6 +18,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.record__date + .record__date {
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
 .record__section {
   margin-block-start: 2.5rem;
 }

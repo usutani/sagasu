@@ -11,7 +11,7 @@ class WorksController < ApplicationController
     works = works.where(kind: params[:kind]) if params[:kind].present?
     works = works.released_in(params[:year]) if params[:year].present?
 
-    @works = paginate(works.includes(:links, :editor, credits: [ :name, creator: :names ]))
+    @works = paginate(works.includes(:releases, :links, :editor, credits: [ :name, creator: :names ]))
   end
 
   def show
@@ -19,6 +19,7 @@ class WorksController < ApplicationController
 
   def new
     @work = Work.new(kind: "film")
+    @work.releases.build
     @work.credits.build(creator: Creator.find_by(id: params[:creator_id]))
     @work.links.build
   end
@@ -29,7 +30,7 @@ class WorksController < ApplicationController
     if @work.save
       respond_to do |format|
         format.html { redirect_to @work, notice: "作品を登録しました" }
-        format.json { render :show, status: :created, location: @work }
+        format.json { @work.reload; render :show, status: :created, location: @work }
       end
     else
       render_invalid :new
@@ -65,7 +66,8 @@ class WorksController < ApplicationController
     end
 
     def work_params
-      params.expect(work: [ :title, :reading, :kind, :released_on, :release_type, :note,
+      params.expect(work: [ :title, :reading, :kind, :note,
+        releases_attributes: [ [ :id, :released_on, :release_type, :label, :_destroy ] ],
         credits_attributes: [ [ :id, :creator_id, :name_id, :role, :_destroy ] ],
         links_attributes: [ [ :id, :url, :label, :_destroy ] ] ])
     end

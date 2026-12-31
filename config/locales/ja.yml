@@ -69,9 +69,13 @@ ja:
       work:
         title: 作品名
         kind: 種別
+        releases: 発表・発売の年月
+        credits: クレジット
+      work/releases: &release
         released_on: 発表・発売の年月
         release_type: 年月の種類
-        credits: クレジット
+        label: 版・媒体
+      work/release: *release
       work/credits: &credit
         creator: クレジットの表現者
         name: クレジットの名義
@@ -104,6 +108,8 @@ ja:
           attributes: *member
         work:
           attributes:
+            releases:
+              taken: に同じ内容が重複しています
             credits:
               taken: に同じ表現者と役割の組み合わせが重複しています
         work/credits:

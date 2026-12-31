@@ -1,17 +1,24 @@
-<%# locals: (work:, creator: nil) %>
+<%# locals: (work:, creator: nil, release: nil) %>
+<%# On a creator's chronicle, one entry stands for one release. Elsewhere it stands for the work, under its first date. %>
 <li class="chronicle__entry">
-  <span class="chronicle__date"><%= month_and_day(work.released_on) %></span>
+  <span class="chronicle__date"><%= month_and_day(release ? release.released_on : work.released_on) %></span>
   <span class="chronicle__kind"><%= t(work.kind, scope: "work.kinds") %></span>
   <div class="chronicle__body">
     <%= link_to work.title, work, class: "chronicle__title" %>
-    <% credits = creator ? work.credits.select { |credit| credit.creator_id == creator.id } : work.credits %>
     <% if creator %>
-      <% details = credits.flat_map { |credit| [ credit.role, ("#{credit.credited_name.name}名義" if credit.credited_name != creator.current_name) ] }.compact.uniq %>
-      <span class="chronicle__detail"><%= details.join("・") %></span>
-    <% elsif credits.any? %>
-      <span class="chronicle__detail">
-        <%= safe_join credits.uniq { |credit| [ credit.creator_id, credit.credited_name ] }.map { |credit| link_to(credit.credited_name.name, credit.creator, class: "chronicle__creator") }, "、" %>
-      </span>
+      <% credits = work.credits.select { |credit| credit.creator_id == creator.id } %>
+      <% details = credits.flat_map { |credit| [ credit.role, ("#{credit.credited_name.name}名義" if credit.credited_name != creator.current_name) ] } %>
+      <% details.unshift(release_name(release)) if release && work.releases.many? %>
+      <span class="chronicle__detail"><%= details.compact_blank.uniq.join("・") %></span>
+    <% else %>
+      <% if work.credits.any? %>
+        <span class="chronicle__detail">
+          <%= safe_join work.credits.uniq { |credit| [ credit.creator_id, credit.credited_name ] }.map { |credit| link_to(credit.credited_name.name, credit.creator, class: "chronicle__creator") }, "、" %>
+        </span>
+      <% end %>
+      <% if work.later_releases.any? %>
+        <span class="chronicle__detail">その後 <%= work.later_releases.map { |later| release_text(later) }.join("、") %></span>
+      <% end %>
     <% end %>
   </div>
 </li>

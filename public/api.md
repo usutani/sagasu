@@ -11,7 +11,7 @@
 | `GET /creators` | 表現者の一覧。`q`（名前・よみ・肩書き。旧名義も対象）、`kind`、`page` |
 | `GET /creators/:id` | 表現者の詳細と作品一覧 |
 | `POST /creators`、`PATCH /creators/:id`、`DELETE /creators/:id` | 登録、更新、削除 |
-| `GET /works` | 作品の一覧。`q`（作品名・よみ・表現者名）、`kind`、`year`、`order=oldest`、`page` |
+| `GET /works` | 作品の一覧。`q`（作品名・よみ・表現者名）、`kind`、`year`（どれかの年月が当てはまる作品）、`order=oldest`、`page` |
 | `GET /works/:id` | 作品の詳細 |
 | `POST /works`、`PATCH /works/:id`、`DELETE /works/:id` | 登録、更新、削除 |
 
@@ -27,7 +27,7 @@
 
 ## 年月
 
-`"2024"`、`"2024-05"`、`"2024-05-12"` のいずれかの文字列です。不明なら `null` にします。
+`"2024"`、`"2024-05"`、`"2024-05-12"` のいずれかの文字列です。開始や終了が不明なら `null` にします。
 
 ## 表現者
 
@@ -65,8 +65,10 @@
     "title": "夜明けの駅",
     "reading": "よあけのえき",
     "kind": "film",
-    "released_on": "2024-05",
-    "release_type": "opened",
+    "releases_attributes": [
+      { "released_on": "2024-05", "release_type": "opened" },
+      { "released_on": "2024-11", "release_type": "released", "label": "Blu-ray" }
+    ],
     "credits_attributes": [ { "creator_id": 1, "role": "主演" } ],
     "links_attributes": [ { "url": "https://example.com/film", "label": "公式サイト" } ]
   }
@@ -74,12 +76,15 @@
 ```
 
 - `kind`: `film` 映画、`tv` テレビ、`video` 配信・映像、`stage` 舞台、`music` 音楽、`book` 書籍、`comic` 漫画、`art` 美術、`game` ゲーム、`other` その他
-- `release_type`: `announced` 発表、`released` 発売、`opened` 公開、`broadcast` 放送、`streamed` 配信、`staged` 上演
-- `name_id`（クレジット、任意）: 作品に載っている名義の `id`。省くと `released_on` の時点の名義が `credited_name` になります。
+- `releases_attributes`: 発表・発売の年月。何件でも付けられます。文庫化や配信開始などは、別の作品にせず行を追加します。年月が不明なら省きます。
+- `label`（任意）: 版や媒体の名前。
+- 応答の `released_on` は最も古い年月で、`releases` から自動で決まります。直接は書き込めず、送っても無視されます。
+- `release_type`（任意）: `announced` 発表、`released` 発売、`opened` 公開、`broadcast` 放送、`streamed` 配信、`staged` 上演
+- `name_id`（クレジット、任意）: 作品に載っている名義の `id`。省くと最も古い年月の時点の名義が `credited_name` になります。
 
 ## 入れ子の更新
 
-`PATCH` では、変えたい項目だけを送ります。`names`、`periods`、`memberships`、`links`、`credits` の各行は次のように扱います。
+`PATCH` では、変えたい項目だけを送ります。`names`、`periods`、`memberships`、`releases`、`links`、`credits` の各行は次のように扱います。
 
 - `id` を付けた行は更新、`id` のない行は**追加**です。既存の行を `id` なしで送ると重複します。
 - 外すには `{ "id": 3, "_destroy": true }` を送ります。

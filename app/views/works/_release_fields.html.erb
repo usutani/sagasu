@@ -1,0 +1,12 @@
+<label class="field">
+  <span class="field__label">年月</span>
+  <%= fields.text_field :released_on, class: "field__input", placeholder: "2024-05", autocomplete: "off" %>
+</label>
+<label class="field">
+  <span class="field__label">種類</span>
+  <%= fields.select :release_type, options_from("work.release_types", Work::Release::TYPES), { include_blank: "指定なし" }, class: "field__input" %>
+</label>
+<label class="field">
+  <span class="field__label">版・媒体</span>
+  <%= fields.text_field :label, class: "field__input", placeholder: "文庫版、Blu-ray など" %>
+</label>

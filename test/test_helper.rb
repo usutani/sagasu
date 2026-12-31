@@ -21,7 +21,7 @@ module ActiveSupport
     end
 
     def create_work(title, released_on, *creators)
-      Work.create!(title: title, kind: "film", released_on: released_on,
+      Work.create!(title: title, kind: "film", releases_attributes: [ { released_on: released_on } ],
         credits_attributes: creators.map { |creator| { creator_id: creator.id, role: "出演" } })
     end
   end

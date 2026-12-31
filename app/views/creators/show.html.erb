@@ -61,7 +61,7 @@
             <ol class="chronicle__entries">
               <% section.entries.each do |entry| %>
                 <% if entry.type == :work %>
-                  <%= render "works/entry", work: entry.subject, creator: @creator %>
+                  <%= render "works/entry", work: entry.subject, creator: @creator, release: entry.detail %>
                 <% else %>
                   <li class="chronicle__entry chronicle__entry--event">
                     <span class="chronicle__date"><%= month_and_day(entry.date) %></span>

@@ -26,7 +26,7 @@ class Creator::Chronicle
 
   private
     def works
-      @works ||= creator.works.includes(credits: [ :name, creator: :names ]).to_a
+      @works ||= creator.works.includes(:releases, credits: [ :name, creator: :names ]).to_a
     end
 
     def entries
@@ -34,7 +34,7 @@ class Creator::Chronicle
     end
 
     def work_entries
-      works.select(&:released_on).map { |work| Entry.new(work.released_on, :work, work, nil) }
+      works.flat_map { |work| work.releases.map { |release| Entry.new(release.released_on, :work, work, release) } }
     end
 
     def period_entries

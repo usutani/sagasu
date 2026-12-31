@@ -9,22 +9,13 @@
     <span class="field__label">よみ</span>
     <%= form.text_field :reading, class: "field__input" %>
   </label>
-  <div class="form__columns">
-    <label class="field">
-      <span class="field__label">種別</span>
-      <%= form.select :kind, options_from("work.kinds", Work::KINDS), {}, class: "field__input" %>
-    </label>
-    <label class="field">
-      <span class="field__label">発表・発売の年月</span>
-      <%= form.text_field :released_on, class: "field__input", placeholder: "2024-05", autocomplete: "off" %>
-      <span class="field__hint">年だけでも、日まででも可</span>
-    </label>
-    <label class="field">
-      <span class="field__label">年月の種類</span>
-      <%= form.select :release_type, options_from("work.release_types", Work::RELEASE_TYPES), { include_blank: "指定なし" }, class: "field__input" %>
-    </label>
-  </div>
+  <label class="field">
+    <span class="field__label">種別</span>
+    <%= form.select :kind, options_from("work.kinds", Work::KINDS), {}, class: "field__input" %>
+  </label>
 
+  <%= render "shared/rows", form: form, association: :releases, blank: Work::Release.new, partial: "works/release_fields",
+        legend: "発表・発売の年月", add_label: "年月を追加", hint: "年だけでも、日まででもかまいません。文庫化や配信開始などは追加します。一覧では最も古い年月に並びます。" %>
   <%= render "shared/rows", form: form, association: :credits, blank: Credit.new, partial: "works/credit_fields",
         legend: "クレジット", add_label: "クレジットを追加", hint: "名前を入力し、候補から当時の名義を選びます。" %>
   <%= render "shared/rows", form: form, association: :links, blank: Link.new, partial: "shared/link_fields",

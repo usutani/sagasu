@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000004) do
   create_table "access_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -121,12 +121,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "work_releases", force: :cascade do |t|
+    t.integer "work_id", null: false
+    t.string "released_on", null: false
+    t.string "release_type"
+    t.string "label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["released_on"], name: "index_work_releases_on_released_on"
+    t.index ["work_id"], name: "index_work_releases_on_work_id"
+  end
+
   create_table "works", force: :cascade do |t|
     t.string "title", null: false
     t.string "reading"
     t.string "kind", default: "other", null: false
     t.string "released_on"
-    t.string "release_type"
     t.text "note"
     t.text "search_text", default: "", null: false
     t.integer "editor_id"
@@ -148,5 +158,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
   add_foreign_key "credits", "creators"
   add_foreign_key "credits", "works"
   add_foreign_key "sessions", "users"
+  add_foreign_key "work_releases", "works"
   add_foreign_key "works", "users", column: "editor_id"
 end

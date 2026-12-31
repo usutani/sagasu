@@ -1,4 +1,5 @@
-json.extract! work, :id, :title, :reading, :kind, :released_on, :release_type, :note
+json.extract! work, :id, :title, :reading, :kind, :released_on, :note
+json.releases work.releases, :id, :released_on, :release_type, :label
 json.credits work.credits do |credit|
   json.extract! credit, :id, :creator_id, :name_id, :role
   json.credited_name credit.credited_name.name

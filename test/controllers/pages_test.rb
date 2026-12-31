@@ -41,6 +41,19 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "every release shows on the work and the chronicle" do
+    @work.update!(releases_attributes: [ { released_on: "2012-03", release_type: "released", label: "DVD" } ])
+
+    get work_path(@work)
+    assert_select ".record__date", 2
+    get works_path(year: "2012")
+    assert_select ".chronicle__year", "2009"
+    assert_select ".chronicle__detail", "その後 2012年3月 DVD 発売"
+    get creator_path(@creator)
+    assert_select ".chronicle__title", { text: "海辺の教室", count: 2 }
+    assert_select ".chronicle__detail", "DVD 発売・出演・水瀬 はな名義"
+  end
+
   test "invalid forms come back with messages" do
     post works_path, params: { work: { title: "x", kind: "film", credits_attributes: { "0" => { creator_id: "", role: "主演" } } } }
     assert_response :unprocessable_entity

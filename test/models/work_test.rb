@@ -4,7 +4,7 @@ class WorkTest < ActiveSupport::TestCase
   test "orders by partial dates, unknown last" do
     works = [ nil, "2024-05-12", "2023", "2024-05" ].map { |date| create_work(date.to_s + "作品", date) }
     assert_equal [ "2024-05-12", "2024-05", "2023", nil ], Work.newest_first.map(&:released_on)
-    assert_equal %w[ 2024 2023 ], Work.years
+    assert_equal %w[ 2024 2023 ], Work::Release.years
     assert_equal 2, Work.released_in("2024").count
     assert_equal 4, works.size
   end
@@ -21,7 +21,7 @@ class WorkTest < ActiveSupport::TestCase
 
     assert_not Work.new(title: "a", credits_attributes: [ credit, credit ]).valid?
     assert Work.new(title: "a", credits_attributes: [ credit, credit.merge(role: "監督") ]).valid?
-    assert_not Work.new(title: "a", released_on: "2024-13").valid?
+    assert_not Work.new(title: "a", releases_attributes: [ { released_on: "2024-13" } ]).valid?
     [ "javascript:alert(1)", "https://", "ftp://example.com", "javascript:alert(1)//\nhttps://example.com" ].each do |url|
       assert_not Work.new(title: "a", links_attributes: [ { url: url } ]).valid?, url
     end
