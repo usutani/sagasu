@@ -50,7 +50,7 @@ module Authentication
       elsif !access_tokens_allowed
         render_json_error "この操作はアクセストークンでは行えません", :forbidden
       elsif !access_token.allows?(request)
-        render_json_error "このアクセストークンは閲覧専用です", :forbidden
+        render_json_error "このアクセストークンには、この操作の権限がありません", :forbidden
       else
         Current.access_token = access_token
       end

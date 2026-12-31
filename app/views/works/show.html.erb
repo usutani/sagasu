@@ -17,11 +17,11 @@
     <%= render "shared/links", links: @work.links %>
   </header>
 
-  <% if @work.credits.any? %>
+  <% if @work.listed_credits.any? %>
     <section class="record__section">
       <h2 class="record__heading">クレジット</h2>
       <ul class="credit-list">
-        <% @work.credits.includes(:name, creator: :names).each do |credit| %>
+        <% @work.listed_credits.each do |credit| %>
           <li class="credit-list__item">
             <span class="credit-list__role"><%= credit.role %></span>
             <span>
@@ -43,5 +43,5 @@
     </section>
   <% end %>
 
-  <%= render "shared/record_footer", record: @work, confirm: "「#{@work.title}」を削除します。元に戻せません。" %>
+  <%= render "shared/record_footer", record: @work, confirm: "「#{@work.title}」をごみ箱に移します。" %>
 </article>

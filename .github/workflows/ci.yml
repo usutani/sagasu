@@ -115,6 +115,27 @@ jobs:
           curl -fsS -o /dev/null "http://localhost:8080$stylesheet"
           docker exec sagasu test -s storage/production.sqlite3
 
+      - name: Back up and restore as described in the README
+        run: |
+          add_user() {
+            docker exec sagasu bin/rails runner "User.create!(name: '$1', email_address: '$1@example.com', password: 'password')"
+          }
+          add_user before
+          backup=$(basename "$(docker exec sagasu bin/rails sagasu:backup)")
+          docker cp sagasu:/rails/storage/backups/. ./sagasu-backups
+          test -s "sagasu-backups/$backup"
+          add_user after
+
+          docker stop sagasu
+          docker run --rm -e backup="$backup" -v sagasu_storage:/rails/storage sagasu bash -ec '
+            cd storage
+            mkdir before-restore
+            mv production.sqlite3* before-restore/
+            cp "backups/$backup" production.sqlite3'
+          docker start sagasu
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS -o /dev/null http://localhost:8080/up
+          test "$(docker exec sagasu bin/rails runner 'print User.pluck(:name).join')" = before
+
       - name: Show logs
         if: always()
         run: docker logs sagasu

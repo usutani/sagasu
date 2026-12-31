@@ -1,6 +1,6 @@
 # 表現者: a person or a group that makes or performs works.
 class Creator < ApplicationRecord
-  include Editable, Linkable, Searchable
+  include Editable, Linkable, Searchable, Trashable
 
   KINDS = %w[ person group ]
 
@@ -36,6 +36,15 @@ class Creator < ApplicationRecord
   def name_on(date)
     in_use = names.select { |name| name.cover?(date) } if date
     in_use&.max_by { |name| name.started_on.to_s } || current_name
+  end
+
+  # Whatever sits in the trash stays out of sight.
+  def listed_memberships
+    memberships.reject { |membership| membership.member&.trashed? }
+  end
+
+  def listed_affiliations
+    affiliations.reject { |affiliation| affiliation.group.trashed? }
   end
 
   def chronicle(order: nil)

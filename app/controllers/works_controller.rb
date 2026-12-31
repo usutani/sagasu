@@ -2,11 +2,12 @@ class WorksController < ApplicationController
   include Paginated
 
   allow_access_tokens
+  allow_query :q, :kind, :year, :order, :page, only: :index
 
   before_action :set_work, only: %i[ show edit update destroy ]
 
   def index
-    works = params[:order] == "oldest" ? Work.oldest_first : Work.newest_first
+    works = params[:order] == "oldest" ? Work.kept.oldest_first : Work.kept.newest_first
     works = works.search(params[:q]) if params[:q].present?
     works = works.where(kind: params[:kind]) if params[:kind].present?
     works = works.released_in(params[:year]) if params[:year].present?
@@ -20,7 +21,7 @@ class WorksController < ApplicationController
   def new
     @work = Work.new(kind: "film")
     @work.releases.build
-    @work.credits.build(creator: Creator.find_by(id: params[:creator_id]))
+    @work.credits.build(creator: Creator.kept.find_by(id: params[:creator_id]))
     @work.links.build
   end
 
@@ -52,21 +53,21 @@ class WorksController < ApplicationController
   end
 
   def destroy
-    @work.destroy!
+    @work.trash
 
     respond_to do |format|
-      format.html { redirect_to root_path, notice: "作品を削除しました" }
+      format.html { redirect_to root_path, notice: "作品をごみ箱に移しました" }
       format.json { head :no_content }
     end
   end
 
   private
     def set_work
-      @work = Work.find(params[:id])
+      @work = Work.kept.includes(credits: [ :name, creator: :names ]).find(params[:id])
     end
 
     def work_params
-      params.expect(work: [ :title, :reading, :kind, :note,
+      expect_strictly(:work, [ :title, :reading, :kind, :note,
         releases_attributes: [ [ :id, :released_on, :release_type, :label, :_destroy ] ],
         credits_attributes: [ [ :id, :creator_id, :name_id, :role, :_destroy ] ],
         links_attributes: [ [ :id, :url, :label, :_destroy ] ] ])

@@ -1,6 +1,6 @@
 # Lets an AI agent use the JSON API on behalf of a user. Only the digest is stored.
 class AccessToken < ApplicationRecord
-  PERMISSIONS = %w[ read write ]
+  PERMISSIONS = %w[ read write delete ] # Each includes the ones before it.
 
   belongs_to :user
 
@@ -23,6 +23,7 @@ class AccessToken < ApplicationRecord
   end
 
   def allows?(request)
-    permission == "write" || request.get? || request.head?
+    needed = request.get? || request.head? ? "read" : request.delete? ? "delete" : "write"
+    PERMISSIONS.index(permission) >= PERMISSIONS.index(needed)
   end
 end

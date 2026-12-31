@@ -36,7 +36,8 @@ ja:
   access_token:
     permissions:
       read: 閲覧のみ
-      write: 登録・更新・削除も可
+      write: 登録・更新も可
+      delete: 削除も可
   activerecord:
     models:
       creator: 表現者
@@ -103,6 +104,7 @@ ja:
           attributes: &member
             member:
               required: を候補から選んでください
+              trashed: はごみ箱にあります。先に元に戻してください
               same_as_group: に団体自身は選べません
         creator/membership:
           attributes: *member
@@ -116,5 +118,6 @@ ja:
           attributes: &pick
             creator:
               required: を候補から選んでください
+              trashed: はごみ箱にあります。先に元に戻してください
         credit:
           attributes: *pick

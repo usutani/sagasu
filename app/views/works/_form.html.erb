@@ -16,7 +16,7 @@
 
   <%= render "shared/rows", form: form, association: :releases, blank: Work::Release.new, partial: "works/release_fields",
         legend: "発表・発売の年月", add_label: "年月を追加", hint: "年だけでも、日まででもかまいません。文庫化や配信開始などは追加します。一覧では最も古い年月に並びます。" %>
-  <%= render "shared/rows", form: form, association: :credits, blank: Credit.new, partial: "works/credit_fields",
+  <%= render "shared/rows", form: form, association: :credits, records: work.listed_credits, blank: Credit.new, partial: "works/credit_fields",
         legend: "クレジット", add_label: "クレジットを追加", hint: "名前を入力し、候補から当時の名義を選びます。" %>
   <%= render "shared/rows", form: form, association: :links, blank: Link.new, partial: "shared/link_fields",
         legend: "リンク", add_label: "リンクを追加" %>

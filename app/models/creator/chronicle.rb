@@ -26,7 +26,7 @@ class Creator::Chronicle
 
   private
     def works
-      @works ||= creator.works.includes(:releases, credits: [ :name, creator: :names ]).to_a
+      @works ||= creator.works.kept.includes(:releases, credits: [ :name, creator: :names ]).to_a
     end
 
     def entries
@@ -56,7 +56,7 @@ class Creator::Chronicle
 
     # Seen from the group. People who came or went together share an entry.
     def member_entries
-      memberships = creator.memberships.includes(member: :names).to_a
+      memberships = creator.listed_memberships
 
       grouped_entries(memberships, :started_on, :members_joined) + grouped_entries(memberships, :ended_on, :members_left)
     end
@@ -67,7 +67,7 @@ class Creator::Chronicle
 
     # Seen from the member.
     def affiliation_entries
-      creator.affiliations.includes(group: :names).flat_map do |affiliation|
+      creator.listed_affiliations.flat_map do |affiliation|
         [ (Entry.new(affiliation.started_on, :joined, affiliation, nil) if affiliation.started_on),
           (Entry.new(affiliation.ended_on, :left, affiliation, nil) if affiliation.ended_on) ].compact
       end

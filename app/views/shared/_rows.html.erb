@@ -4,7 +4,7 @@
   <% if local_assigns[:hint] %><p class="rows__hint"><%= hint %></p><% end %>
 
   <div class="rows__list" data-nested-rows-target="list">
-    <%= form.fields_for association do |fields| %>
+    <%= form.fields_for association, local_assigns.fetch(:records) { form.object.public_send(association) } do |fields| %>
       <%= render "shared/row", fields: fields, partial: partial %>
     <% end %>
   </div>

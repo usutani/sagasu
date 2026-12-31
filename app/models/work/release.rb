@@ -13,6 +13,6 @@ class Work::Release < ApplicationRecord
   validates :release_type, inclusion: { in: TYPES }, allow_nil: true
 
   def self.years
-    distinct.pluck(Arel.sql("substr(released_on, 1, 4)")).sort.reverse
+    where(work: Work.kept).distinct.pluck(Arel.sql("substr(released_on, 1, 4)")).sort.reverse
   end
 end

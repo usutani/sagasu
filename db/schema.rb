@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000004) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000001) do
   create_table "access_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -77,7 +77,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000004) do
     t.string "edited_via"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "trashed_at"
     t.index ["editor_id"], name: "index_creators_on_editor_id"
+    t.index ["trashed_at"], name: "index_creators_on_trashed_at"
   end
 
   create_table "credits", force: :cascade do |t|
@@ -143,9 +145,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000004) do
     t.string "edited_via"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "trashed_at"
     t.index ["editor_id"], name: "index_works_on_editor_id"
     t.index ["kind"], name: "index_works_on_kind"
     t.index ["released_on"], name: "index_works_on_released_on"
+    t.index ["trashed_at"], name: "index_works_on_trashed_at"
   end
 
   add_foreign_key "access_tokens", "users"

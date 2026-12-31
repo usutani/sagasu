@@ -5,6 +5,7 @@
     <%= nav_link_to "表現者", creators_path, active: controller_name == "creators" %>
   </nav>
   <nav class="site-header__nav site-header__nav--end" aria-label="設定">
+    <%= nav_link_to "ごみ箱", trash_path, active: controller_name == "trashes" %>
     <%= nav_link_to "ユーザー", users_path, active: controller_name == "users" %>
     <%= nav_link_to Current.user.name, profile_path, active: controller_name == "profiles" %>
   </nav>
