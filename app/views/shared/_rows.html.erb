@@ -1,0 +1,19 @@
+<%# A list of nested records that grows and shrinks. See nested_rows_controller.js. %>
+<fieldset class="rows" data-controller="nested-rows">
+  <legend class="rows__legend"><%= legend %></legend>
+  <% if local_assigns[:hint] %><p class="rows__hint"><%= hint %></p><% end %>
+
+  <div class="rows__list" data-nested-rows-target="list">
+    <%= form.fields_for association do |fields| %>
+      <%= render "shared/row", fields: fields, partial: partial %>
+    <% end %>
+  </div>
+
+  <template data-nested-rows-target="template">
+    <%= form.fields_for association, blank, child_index: "NEW_ROW" do |fields| %>
+      <%= render "shared/row", fields: fields, partial: partial %>
+    <% end %>
+  </template>
+
+  <button type="button" class="button" data-action="nested-rows#add"><%= add_label %></button>
+</fieldset>

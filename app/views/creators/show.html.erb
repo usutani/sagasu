@@ -1,0 +1,85 @@
+<% page_title @creator.name %>
+
+<article class="record">
+  <header class="record__header">
+    <p class="record__kind"><%= [ t(@creator.kind, scope: "creator.kinds"), @creator.occupation ].compact.join("・") %></p>
+    <h1 class="record__title"><%= @creator.name %></h1>
+    <% if @creator.reading %><p class="record__reading"><%= @creator.reading %></p><% end %>
+
+    <dl class="facts">
+      <% if @creator.former_names.any? %>
+        <dt class="facts__term">別名義</dt>
+        <% @creator.former_names.each do |name| %>
+          <dd class="facts__detail">
+            <%= name.name %>
+            <% if name.started_on || name.ended_on %><span class="facts__range"><%= date_range(name.started_on, name.ended_on) %></span><% end %>
+            <% if name.note.present? %><span class="facts__range"><%= name.note %></span><% end %>
+          </dd>
+        <% end %>
+      <% end %>
+      <% if @creator.periods.any? %>
+        <dt class="facts__term">活動時期</dt>
+        <% @creator.periods.each do |period| %>
+          <dd class="facts__detail">
+            <%= date_range(period.started_on, period.ended_on) %>
+            <% extra = [ (t(period.ending, scope: "creator.endings") if period.ending), period.note.presence ].compact %>
+            <% if extra.any? %><span class="facts__range"><%= extra.join("、") %></span><% end %>
+          </dd>
+        <% end %>
+      <% end %>
+    </dl>
+    <%= render "shared/links", links: @creator.links %>
+    <% if @creator.note.present? %><div class="record__note"><%= simple_format h(@creator.note) %></div><% end %>
+  </header>
+
+  <section class="record__section">
+    <header class="heading heading--section">
+      <h2 class="heading__title">年表</h2>
+      <% if @chronicle.order == "oldest" %>
+        <%= link_to "新しい順にする", creator_path(@creator), class: "button button--quiet" %>
+      <% else %>
+        <%= link_to "古い順にする", creator_path(@creator, order: "oldest"), class: "button button--quiet" %>
+      <% end %>
+      <%= link_to "作品を登録", new_work_path(creator_id: @creator), class: "button" %>
+    </header>
+
+    <% if @chronicle.empty? %>
+      <p class="empty">作品も活動時期もまだ登録されていません。</p>
+    <% end %>
+
+    <div class="chronicle chronicle--railed">
+      <% @chronicle.sections.each do |section| %>
+        <% if section.is_a?(Creator::Chronicle::Gap) %>
+          <p class="chronicle__section chronicle__section--inactive chronicle__gap"><%= gap_text(section) %></p>
+        <% else %>
+          <section class="<%= class_names("chronicle__section", "chronicle__section--inactive": !section.active) %>">
+            <h3 class="chronicle__year"><%= section.year %></h3>
+            <ol class="chronicle__entries">
+              <% section.entries.each do |entry| %>
+                <% if entry.type == :work %>
+                  <%= render "works/entry", work: entry.subject, creator: @creator %>
+                <% else %>
+                  <li class="chronicle__entry chronicle__entry--event">
+                    <span class="chronicle__date"><%= month_and_day(entry.date) %></span>
+                    <span class="chronicle__event"><%= chronicle_event_text(entry) %></span>
+                  </li>
+                <% end %>
+              <% end %>
+            </ol>
+          </section>
+        <% end %>
+      <% end %>
+
+      <% if @chronicle.undated_works.any? %>
+        <section class="chronicle__section chronicle__section--inactive">
+          <h3 class="chronicle__year">年月不明</h3>
+          <ol class="chronicle__entries">
+            <%= render partial: "works/entry", collection: @chronicle.undated_works, as: :work, locals: { creator: @creator } %>
+          </ol>
+        </section>
+      <% end %>
+    </div>
+  </section>
+
+  <%= render "shared/record_footer", record: @creator, confirm: "「#{@creator.name}」を削除します。作品は残りますが、クレジットからは外れます。元に戻せません。" %>
+</article>

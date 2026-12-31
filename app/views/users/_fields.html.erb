@@ -1,0 +1,13 @@
+<label class="field">
+  <span class="field__label">名前</span>
+  <%= form.text_field :name, class: "field__input", required: true, autocomplete: "name" %>
+</label>
+<label class="field">
+  <span class="field__label">メールアドレス</span>
+  <%= form.email_field :email_address, class: "field__input", required: true, autocomplete: "username" %>
+</label>
+<label class="field">
+  <span class="field__label"><%= local_assigns.fetch(:password_label, "パスワード") %></span>
+  <%= form.password_field :password, class: "field__input", required: !local_assigns[:password_optional], minlength: 8, maxlength: 72, autocomplete: "new-password" %>
+  <span class="field__hint">8文字以上</span>
+</label>

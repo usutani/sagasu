@@ -1,0 +1,22 @@
+Rails.application.routes.draw do
+  root "works#index"
+
+  resources :works
+  resources :creators
+  resources :names, only: :index
+
+  resource :first_run, only: %i[ show create ]
+  resource :session, only: %i[ new create destroy ]
+  resource :profile, only: %i[ show update ]
+  resources :access_tokens, only: %i[ create destroy ]
+
+  resources :users, only: %i[ index destroy ] do
+    resource :password_reset, only: :create, module: :users
+  end
+  resource :join_code, only: :update
+  get "join/:join_code", to: "users#new", as: :join
+  post "join/:join_code", to: "users#create"
+  resources :password_resets, only: %i[ show update ], param: :token
+
+  get "up" => "rails/health#show", as: :rails_health_check
+end

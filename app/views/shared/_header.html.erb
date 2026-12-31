@@ -1,0 +1,11 @@
+<header class="site-header">
+  <%= link_to "sagasu", root_path, class: "site-header__brand" %>
+  <nav class="site-header__nav" aria-label="メイン">
+    <%= nav_link_to "作品", works_path, active: controller_name == "works" %>
+    <%= nav_link_to "表現者", creators_path, active: controller_name == "creators" %>
+  </nav>
+  <nav class="site-header__nav site-header__nav--end" aria-label="設定">
+    <%= nav_link_to "ユーザー", users_path, active: controller_name == "users" %>
+    <%= nav_link_to Current.user.name, profile_path, active: controller_name == "profiles" %>
+  </nav>
+</header>

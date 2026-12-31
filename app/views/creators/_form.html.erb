@@ -1,0 +1,31 @@
+<%= form_with model: creator, class: "form" do |form| %>
+  <%= render "shared/errors", record: creator %>
+
+  <div class="form__columns">
+    <label class="field">
+      <span class="field__label">区分</span>
+      <%= form.select :kind, options_from("creator.kinds", Creator::KINDS), {}, class: "field__input" %>
+    </label>
+    <label class="field field--wide">
+      <span class="field__label">肩書き</span>
+      <%= form.text_field :occupation, class: "field__input", placeholder: "俳優、作家、バンドなど" %>
+    </label>
+  </div>
+
+  <%= render "shared/rows", form: form, association: :names, blank: Creator::Name.new, partial: "creators/name_fields",
+        legend: "名義", add_label: "名義を追加", hint: "改名したら、前の名義に使用終了を入れて新しい名義を追加します。使用終了のない名義が現在の名前になります。" %>
+  <%= render "shared/rows", form: form, association: :periods, blank: Creator::Period.new, partial: "creators/period_fields",
+        legend: "活動時期", add_label: "活動時期を追加", hint: "活動中なら終了は空欄に。復帰したら新しい活動時期を追加します。" %>
+  <%= render "shared/rows", form: form, association: :links, blank: Link.new, partial: "shared/link_fields",
+        legend: "リンク", add_label: "リンクを追加" %>
+
+  <label class="field">
+    <span class="field__label">メモ</span>
+    <%= form.text_area :note, class: "field__input", rows: 4 %>
+  </label>
+
+  <div class="form__actions">
+    <%= form.submit submit, class: "button button--primary" %>
+    <%= link_to "やめる", creator.persisted? ? creator_path(creator) : creators_path, class: "button button--quiet" %>
+  </div>
+<% end %>

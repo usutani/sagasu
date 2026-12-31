@@ -1,0 +1,52 @@
+<% page_title "プロフィール" %>
+<header class="heading">
+  <h1 class="heading__title">プロフィール</h1>
+  <%= button_to "ログアウト", session_path, method: :delete, class: "button" %>
+</header>
+
+<%= form_with model: @user, url: profile_path, method: :patch, class: "form" do |form| %>
+  <%= render "shared/errors", record: @user %>
+  <%= render "users/fields", form: form, password_optional: true, password_label: "新しいパスワード（変えるときだけ）" %>
+  <label class="field">
+    <span class="field__label">現在のパスワード（確認のため必要です）</span>
+    <%= password_field_tag :current_password, nil, class: "field__input", required: true, autocomplete: "current-password" %>
+  </label>
+  <div class="form__actions"><%= form.submit "更新する", class: "button button--primary" %></div>
+<% end %>
+
+<section class="record__section">
+  <h2 class="record__heading">AIエージェント用アクセストークン</h2>
+  <p>エージェントにトークンと<%= link_to "API の説明書", "/api.md", target: "_blank" %>の URL を渡すと、作品と表現者を操作できます。</p>
+
+  <% if token = flash[:access_token] %>
+    <div class="panel panel--accent">
+      <%= render "shared/copyable", label: "新しいトークン。表示されるのは今回だけです", value: token %>
+    </div>
+  <% end %>
+
+  <% tokens = Current.user.access_tokens.order(:id) %>
+  <% if tokens.any? %>
+    <ul class="table-list">
+      <% tokens.each do |access_token| %>
+        <li class="table-list__item">
+          <span class="table-list__main"><%= access_token.name %></span>
+          <span class="table-list__detail"><%= t(access_token.permission, scope: "access_token.permissions") %></span>
+          <span class="table-list__detail"><%= access_token.last_used_at ? "#{l access_token.last_used_at, format: :short} に使用" : "未使用" %></span>
+          <%= button_to "削除", access_token, method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "「#{access_token.name}」を使っているエージェントは操作できなくなります。" } } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with model: AccessToken.new, class: "form form--inline" do |form| %>
+    <label class="field">
+      <span class="field__label">トークンの名前</span>
+      <%= form.text_field :name, class: "field__input", required: true, placeholder: "Claude" %>
+    </label>
+    <label class="field">
+      <span class="field__label">権限</span>
+      <%= form.select :permission, options_from("access_token.permissions", AccessToken::PERMISSIONS), {}, class: "field__input" %>
+    </label>
+    <%= form.submit "トークンを発行", class: "button" %>
+  <% end %>
+</section>

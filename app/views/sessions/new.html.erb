@@ -1,0 +1,16 @@
+<% page_title "ログイン" %>
+<section class="gate">
+  <h1 class="gate__brand">sagasu</h1>
+  <%= form_with url: session_path, class: "form" do |form| %>
+    <label class="field">
+      <span class="field__label">メールアドレス</span>
+      <%= form.email_field :email_address, class: "field__input", required: true, autofocus: true, autocomplete: "username" %>
+    </label>
+    <label class="field">
+      <span class="field__label">パスワード</span>
+      <%= form.password_field :password, class: "field__input", required: true, maxlength: 72, autocomplete: "current-password" %>
+    </label>
+    <%= form.submit "ログイン", class: "button button--primary" %>
+  <% end %>
+  <p class="gate__lead">パスワードを忘れたときは、管理者に再設定リンクを発行してもらってください。</p>
+</section>

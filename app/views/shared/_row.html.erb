@@ -1,0 +1,5 @@
+<div class="rows__row" data-nested-rows-target="row" <%= "hidden" if fields.object.marked_for_destruction? %>>
+  <div class="rows__fields"><%= render partial, fields: fields %></div>
+  <%= fields.hidden_field :_destroy, value: fields.object.marked_for_destruction? ? "1" : "", data: { nested_rows_destroy: true } %>
+  <button type="button" class="button button--quiet" data-action="nested-rows#remove">外す</button>
+</div>

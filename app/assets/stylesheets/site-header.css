@@ -1,0 +1,42 @@
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  border-block-end: 1px solid var(--color-line);
+}
+
+.site-header__brand {
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header__nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.site-header__nav--end {
+  margin-inline-start: auto;
+}
+
+.site-header__link {
+  padding-block: 0.25rem;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.site-header__link:hover {
+  color: var(--color-ink);
+}
+
+.site-header__link--current {
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--color-accent);
+}

@@ -1,0 +1,54 @@
+/* Tokens and element defaults. Every other file here is one BEM block, or a few small related ones. */
+:root {
+  color-scheme: light dark;
+
+  --color-page: light-dark(#fafcfb, #111816);
+  --color-surface: light-dark(#ffffff, #18211e);
+  --color-ink: light-dark(#14201c, #e4ece8);
+  --color-muted: light-dark(#56665f, #9aaba4);
+  --color-line: light-dark(#d3ddd8, #2f3d38);
+  --color-accent: light-dark(#0b6b4f, #6fcfae);
+  --color-on-accent: light-dark(#ffffff, #0c1512);
+  --color-event: light-dark(#a93f0c, #f3a077);
+  --color-tint: light-dark(#e9f2ee, #1e2c27);
+
+  --font: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "BIZ UDPGothic", system-ui, sans-serif;
+  --radius: 4px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body, h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-inline-size: 0;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+input, select, textarea, button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

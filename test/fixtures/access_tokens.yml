@@ -1,0 +1,11 @@
+writer:
+  user: member
+  name: Claude
+  token_digest: <%= OpenSSL::Digest::SHA256.hexdigest("write-token") %>
+  permission: write
+
+reader:
+  user: member
+  name: Reader
+  token_digest: <%= OpenSSL::Digest::SHA256.hexdigest("read-token") %>
+  permission: read

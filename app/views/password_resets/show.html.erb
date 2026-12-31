@@ -1,0 +1,14 @@
+<% page_title "パスワードの再設定" %>
+<section class="gate">
+  <h1 class="gate__brand">sagasu</h1>
+  <p class="gate__lead"><%= @user.name %>さんの新しいパスワードを決めてください。</p>
+  <%= form_with model: @user, url: password_reset_path(params[:token]), method: :patch, class: "form" do |form| %>
+    <%= render "shared/errors", record: @user %>
+    <label class="field">
+      <span class="field__label">新しいパスワード</span>
+      <%= form.password_field :password, class: "field__input", required: true, minlength: 8, maxlength: 72, autocomplete: "new-password" %>
+      <span class="field__hint">8文字以上</span>
+    </label>
+    <%= form.submit "変更する", class: "button button--primary" %>
+  <% end %>
+</section>

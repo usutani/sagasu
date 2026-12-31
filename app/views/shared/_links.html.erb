@@ -1,0 +1,7 @@
+<% if links.any? %>
+  <ul class="link-list">
+    <% links.each do |link| %>
+      <li class="link-list__item"><%= link_to link.title, link.url, class: "link-list__link", target: "_blank", rel: "noopener noreferrer" %></li>
+    <% end %>
+  </ul>
+<% end %>

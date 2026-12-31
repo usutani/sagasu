@@ -1,0 +1,126 @@
+/* 年表. With --railed, the rule beside the entries is solid while the creator is active and dashed while not. */
+.chronicle__section {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+}
+
+.chronicle__year {
+  position: sticky;
+  inset-block-start: 0.5rem;
+  align-self: start;
+  padding-block-start: 0.4rem;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.chronicle__entries {
+  padding-block: 0.4rem 1.25rem;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.chronicle__entry {
+  display: grid;
+  grid-template-columns: 5rem 5.5rem 1fr;
+  gap: 0 0.75rem;
+  padding-block: 0.4rem;
+}
+
+.chronicle__date {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chronicle__kind {
+  color: var(--color-muted);
+}
+
+.chronicle__title {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chronicle__title:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.chronicle__detail {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.chronicle__event {
+  grid-column: 2 / -1;
+  color: var(--color-event);
+}
+
+.chronicle--railed .chronicle__entries {
+  padding-inline-start: 1.5rem;
+  border-block-start: 0;
+  border-inline-start: 3px solid var(--color-accent);
+}
+
+.chronicle--railed .chronicle__entry {
+  position: relative;
+}
+
+.chronicle--railed .chronicle__entry::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.95rem;
+  inset-inline-start: calc(-1.5rem - 7px);
+  inline-size: 11px;
+  block-size: 11px;
+  background: var(--color-page);
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+}
+
+.chronicle--railed .chronicle__entry--event::before {
+  border-color: var(--color-event);
+}
+
+.chronicle--railed .chronicle__section--inactive .chronicle__entries {
+  border-inline-start: 3px dashed var(--color-line);
+}
+
+.chronicle__gap {
+  display: block;
+  margin-inline-start: 6.5rem;
+  padding: 1.5rem;
+  border-inline-start: 3px dashed var(--color-line);
+  color: var(--color-muted);
+}
+
+@media (width < 40rem) {
+  .chronicle__section {
+    grid-template-columns: 1fr;
+  }
+
+  .chronicle__year {
+    position: static;
+  }
+
+  .chronicle__entry {
+    grid-template-columns: auto 1fr;
+  }
+
+  .chronicle__body {
+    grid-column: 1 / -1;
+  }
+
+  .chronicle--railed .chronicle__section {
+    grid-template-columns: 4.25rem 1fr;
+  }
+
+  .chronicle--railed .chronicle__year {
+    font-size: 1.25rem;
+  }
+
+  .chronicle__gap {
+    margin-inline-start: 4.25rem;
+  }
+}

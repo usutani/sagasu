@@ -1,0 +1,45 @@
+<% page_title @work.title %>
+
+<article class="record">
+  <header class="record__header">
+    <p class="record__kind"><%= t(@work.kind, scope: "work.kinds") %></p>
+    <h1 class="record__title"><%= @work.title %></h1>
+    <% if @work.reading %><p class="record__reading"><%= @work.reading %></p><% end %>
+    <p class="record__date">
+      <% if @work.released_on %>
+        <%= partial_date(@work.released_on) %> <%= t(@work.release_type, scope: "work.release_types") if @work.release_type %>
+      <% else %>
+        年月不明
+      <% end %>
+    </p>
+    <%= render "shared/links", links: @work.links %>
+  </header>
+
+  <% if @work.credits.any? %>
+    <section class="record__section">
+      <h2 class="record__heading">クレジット</h2>
+      <ul class="credit-list">
+        <% @work.credits.includes(:name, creator: :names).each do |credit| %>
+          <li class="credit-list__item">
+            <span class="credit-list__role"><%= credit.role %></span>
+            <span>
+              <%= link_to credit.credited_name.name, credit.creator, class: "credit-list__name" %>
+              <% if credit.credited_name.name != credit.creator.name %>
+                <span class="credit-list__current">現在は<%= credit.creator.name %></span>
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @work.note.present? %>
+    <section class="record__section">
+      <h2 class="record__heading">メモ</h2>
+      <div class="record__note"><%= simple_format h(@work.note) %></div>
+    </section>
+  <% end %>
+
+  <%= render "shared/record_footer", record: @work, confirm: "「#{@work.title}」を削除します。元に戻せません。" %>
+</article>

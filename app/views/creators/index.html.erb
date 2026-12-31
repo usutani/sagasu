@@ -1,0 +1,42 @@
+<% page_title "表現者" %>
+
+<header class="heading">
+  <h1 class="heading__title">表現者</h1>
+  <%= link_to "表現者を登録", new_creator_path, class: "button button--primary" %>
+</header>
+
+<%= form_with url: creators_path, method: :get, class: "filter", data: { controller: "auto-submit", action: "input->auto-submit#submit compositionend->auto-submit#submit", turbo_frame: "results", turbo_action: "replace" } do |form| %>
+  <label class="filter__item filter__item--wide">
+    <span class="filter__label">名前・よみ・肩書き（旧名義も可）</span>
+    <%= form.search_field :q, value: params[:q], class: "field__input", autocomplete: "off" %>
+  </label>
+  <label class="filter__item">
+    <span class="filter__label">区分</span>
+    <%= form.select :kind, options_for_select(options_from("creator.kinds", Creator::KINDS), params[:kind]), { include_blank: "すべて" }, class: "field__input" %>
+  </label>
+  <noscript><%= form.submit "絞り込む", name: nil, class: "button" %></noscript>
+<% end %>
+
+<%= turbo_frame_tag "results", target: "_top" do %>
+  <% if @creators.any? %>
+    <ul class="creator-list">
+      <% @creators.each do |creator| %>
+        <li class="creator-list__item">
+          <div>
+            <%= link_to creator.name, creator, class: "creator-list__name" %>
+            <% if creator.former_names.any? %>
+              <span class="creator-list__former">別名義 <%= creator.former_names.map(&:name).join("、") %></span>
+            <% end %>
+          </div>
+          <span class="creator-list__occupation"><%= [ (t("creator.kinds.group") if creator.kind == "group"), creator.occupation ].compact.join("・") %></span>
+          <span class="creator-list__count"><%= @works_counts.fetch(creator.id, 0) %>作品</span>
+        </li>
+      <% end %>
+    </ul>
+    <%= render "shared/pagination" %>
+  <% elsif request.query_parameters.compact_blank.any? %>
+    <p class="empty">条件に合う表現者はいません。</p>
+  <% else %>
+    <p class="empty">表現者はまだ登録されていません。</p>
+  <% end %>
+<% end %>

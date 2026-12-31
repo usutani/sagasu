@@ -1,0 +1,12 @@
+<% creators.each do |creator| %>
+  <% creator.names.each do |name| %>
+    <button type="button" class="picker__option" data-action="picker#pick"
+      data-picker-creator-param="<%= creator.id %>" data-picker-name-param="<%= name.id %>" data-picker-label-param="<%= name.name %>">
+      <%= name.name %>
+      <span class="picker__detail"><%= name == creator.current_name ? creator.occupation : "現在は#{creator.name}" %></span>
+    </button>
+  <% end %>
+<% end %>
+<% if creators.none? %>
+  <p class="picker__empty">見つかりません。<%= link_to "表現者を登録（別タブ）", new_creator_path, target: "_blank" %></p>
+<% end %>

@@ -1,0 +1,13 @@
+<% credit = fields.object %>
+<div class="field field--wide picker" data-controller="picker" data-picker-url-value="<%= names_path %>" data-action="keydown->picker#navigate focusout->picker#leave">
+  <label class="field__label" for="<%= fields.field_id(:query) %>">表現者・名義</label>
+  <input type="text" id="<%= fields.field_id(:query) %>" class="field__input" autocomplete="off" value="<%= (credit.name || credit.creator)&.name %>"
+    data-picker-target="query" data-action="input->picker#search compositionend->picker#search">
+  <%= fields.hidden_field :creator_id, data: { picker_target: "creator" } %>
+  <%= fields.hidden_field :name_id, data: { picker_target: "name" } %>
+  <div class="picker__results" data-picker-target="results" data-action="mousedown->picker#keepFocus" aria-live="polite" hidden></div>
+</div>
+<label class="field">
+  <span class="field__label">役割</span>
+  <%= fields.text_field :role, class: "field__input", placeholder: "出演、著者、作詞など" %>
+</label>

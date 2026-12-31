@@ -1,0 +1,61 @@
+require "test_helper"
+
+class CreatorTest < ActiveSupport::TestCase
+  setup { @creator = create_actor }
+
+  test "goes by the name still in use" do
+    assert_equal "水瀬 華子", @creator.name
+    assert_equal "みなせ はなこ", @creator.reading
+    assert_equal [ "水瀬 はな" ], @creator.former_names.map(&:name)
+  end
+
+  test "renaming updates the current name" do
+    @creator.reload.update!(names_attributes: [ { id: @creator.names.last.id, ended_on: "2024-03" }, { name: "HANAKO", started_on: "2024-04" } ])
+    assert_equal "HANAKO", @creator.reload.name
+  end
+
+  test "is found by any name, whatever the spacing, width or kana" do
+    [ "水瀬はな", "水瀬　華子", "ミナセハナ", "俳優" ].each { |query| assert_includes Creator.matching(query), @creator, query }
+    assert_empty Creator.matching("%")
+  end
+
+  test "needs a name" do
+    assert_not Creator.new.valid?
+    assert_not @creator.reload.update(names_attributes: @creator.names.map { |name| { id: name.id, _destroy: true } })
+  end
+
+  test "rejects periods that end before they start" do
+    assert_not @creator.update(periods_attributes: [ { started_on: "2022", ended_on: "2021" } ])
+  end
+
+  test "credits show the name of the time unless one is recorded" do
+    before = create_work("前", "2010", @creator)
+    after = create_work("後", "2016-01", @creator)
+
+    assert_equal "水瀬 はな", before.credits.first.credited_name.name
+    assert_equal "水瀬 華子", after.credits.first.credited_name.name
+
+    after.credits.first.update!(name: @creator.names.first)
+    assert_equal "水瀬 はな", after.reload.credits.first.credited_name.name
+  end
+
+  test "chronicle puts works, renames and comebacks on one timeline" do
+    create_work("前", "2010", @creator)
+    create_work("休止中", "2019", @creator)
+    create_work("不明", nil, @creator)
+    chronicle = @creator.reload.chronicle(order: "oldest")
+
+    years = chronicle.sections.map { |section| section.is_a?(Creator::Chronicle::Gap) ? :gap : section.year }
+    assert_equal [ 2008, 2010, 2015, 2017, 2019, :gap, 2021 ], years
+    assert_equal %i[ debut work rename ending work comeback ], chronicle.sections.reject { _1.is_a?(Creator::Chronicle::Gap) }.flat_map(&:entries).map(&:type)
+    assert_not chronicle.sections.find { |section| section.try(:year) == 2019 }.active
+    assert_equal [ "不明" ], chronicle.undated_works.map(&:title)
+  end
+
+  test "destroying leaves the works" do
+    work = create_work("前", "2010", @creator)
+    work.credits.first.update!(name: @creator.names.first)
+    @creator.reload.destroy!
+    assert_empty work.reload.credits
+  end
+end

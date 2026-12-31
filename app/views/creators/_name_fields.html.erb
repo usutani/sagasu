@@ -1,0 +1,20 @@
+<label class="field">
+  <span class="field__label">名義</span>
+  <%= fields.text_field :name, class: "field__input" %>
+</label>
+<label class="field">
+  <span class="field__label">よみ</span>
+  <%= fields.text_field :reading, class: "field__input" %>
+</label>
+<label class="field">
+  <span class="field__label">使用開始</span>
+  <%= fields.text_field :started_on, class: "field__input", placeholder: "2010-04", autocomplete: "off" %>
+</label>
+<label class="field">
+  <span class="field__label">使用終了</span>
+  <%= fields.text_field :ended_on, class: "field__input", placeholder: "2015-03", autocomplete: "off" %>
+</label>
+<label class="field">
+  <span class="field__label">補足</span>
+  <%= fields.text_field :note, class: "field__input", placeholder: "小説での筆名など" %>
+</label>

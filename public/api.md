@@ -1,0 +1,102 @@
+# sagasu API（AI エージェント向け）
+
+表現者（俳優・作家・アーティスト・団体など）と、その作品の発表・発売年月を記録するアプリです。
+
+- リクエストには `Authorization: Bearer <アクセストークン>` を付けます。応答は常に JSON です。
+- 本文は `Content-Type: application/json` で送ります。
+- トークンには「閲覧のみ」と「登録・更新・削除も可」があります。発行はアプリのプロフィール画面で人が行います。
+
+| メソッドとパス | 内容 |
+| --- | --- |
+| `GET /creators` | 表現者の一覧。`q`（名前・よみ・肩書き。旧名義も対象）、`kind`、`page` |
+| `GET /creators/:id` | 表現者の詳細と作品一覧 |
+| `POST /creators`、`PATCH /creators/:id`、`DELETE /creators/:id` | 登録、更新、削除 |
+| `GET /works` | 作品の一覧。`q`（作品名・よみ・表現者名）、`kind`、`year`、`order=oldest`、`page` |
+| `GET /works/:id` | 作品の詳細 |
+| `POST /works`、`PATCH /works/:id`、`DELETE /works/:id` | 登録、更新、削除 |
+
+一覧は 50 件ずつです。`next_page` が `null` でなければ、その値を `page` に渡して続きを取得します。
+
+## 進め方
+
+1. **登録の前に必ず `q` で検索し、既存のものがあれば更新します。** サーバーは同名の登録を拒否しません（同姓同名や同名の作品があるため）。
+2. 表現者を登録してから、その `id` を使って作品のクレジットを登録します。
+3. 年月は確かめられた細かさまでにします。月が分からなければ年だけにし、推測で埋めません。
+4. 根拠にしたページは `links` に、判断に迷った点は `note` に残します。
+5. 削除は元に戻せません。人から指示があったときだけ行います。
+
+## 年月
+
+`"2024"`、`"2024-05"`、`"2024-05-12"` のいずれかの文字列です。不明なら `null` にします。
+
+## 表現者
+
+```json
+{
+  "creator": {
+    "kind": "person",
+    "occupation": "俳優",
+    "note": "",
+    "names_attributes": [
+      { "name": "山田 花", "reading": "やまだ はな", "started_on": "2008", "ended_on": "2015-03" },
+      { "name": "山田 華子", "reading": "やまだ はなこ", "started_on": "2015-04" }
+    ],
+    "periods_attributes": [
+      { "started_on": "2008-04", "ended_on": "2018-12", "ending": "hiatus" },
+      { "started_on": "2021-06" }
+    ],
+    "links_attributes": [ { "url": "https://example.com/", "label": "公式サイト" } ]
+  }
+}
+```
+
+- `kind`: `person`（個人）、`group`（団体）
+- `names_attributes`: 名義。1 つ以上必要です。`ended_on` のない名義が現在の名前になります。改名は、前の名義に `ended_on` を入れ、新しい名義を追加して表します。
+- `periods_attributes`: 活動時期。`started_on` が必要です。活動中なら `ended_on` を省きます。復帰は新しい活動時期の追加で表します。
+- `ending`（`ended_on` があるときだけ）: `hiatus`（活動休止）、`retirement`（引退）、`disbandment`（解散）、`death`（逝去）
+
+## 作品
+
+```json
+{
+  "work": {
+    "title": "夜明けの駅",
+    "reading": "よあけのえき",
+    "kind": "film",
+    "released_on": "2024-05",
+    "release_type": "opened",
+    "credits_attributes": [ { "creator_id": 1, "role": "主演" } ],
+    "links_attributes": [ { "url": "https://example.com/film", "label": "公式サイト" } ]
+  }
+}
+```
+
+- `kind`: `film` 映画、`tv` テレビ、`video` 配信・映像、`stage` 舞台、`music` 音楽、`book` 書籍、`comic` 漫画、`art` 美術、`game` ゲーム、`other` その他
+- `release_type`: `announced` 発表、`released` 発売、`opened` 公開、`broadcast` 放送、`streamed` 配信、`staged` 上演
+- `name_id`（クレジット、任意）: 作品に載っている名義の `id`。省くと `released_on` の時点の名義が `credited_name` になります。
+
+## 入れ子の更新
+
+`PATCH` では、変えたい項目だけを送ります。`names`、`periods`、`links`、`credits` の各行は次のように扱います。
+
+- `id` を付けた行は更新、`id` のない行は**追加**です。既存の行を `id` なしで送ると重複します。
+- 外すには `{ "id": 3, "_destroy": true }` を送ります。
+- 送らなかった行はそのまま残ります。
+
+```sh
+curl -X PATCH "$SAGASU_URL/creators/1" \
+  -H "Authorization: Bearer $SAGASU_TOKEN" -H "Content-Type: application/json" \
+  -d '{"creator":{"names_attributes":[{"id":1,"ended_on":"2024-03"},{"name":"新しい名前","started_on":"2024-04"}]}}'
+```
+
+## エラー
+
+`{ "errors": ["…"] }` を返します。
+
+| 状態 | 意味 |
+| --- | --- |
+| 400 | 本文の形が正しくない |
+| 401 | トークンがない、または無効 |
+| 403 | トークンの権限が足りない、またはトークンでは行えない操作 |
+| 404 | 見つからない |
+| 422 | 入力内容に誤りがある |

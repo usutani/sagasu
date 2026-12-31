@@ -1,0 +1,6 @@
+<% if @page > 1 || @next_page %>
+  <nav class="pagination" aria-label="ページ">
+    <%= link_to "前の50件", filter_path(page: @page - 1), class: "button" if @page > 1 %>
+    <%= link_to "次の50件", filter_path(page: @next_page), class: "button" if @next_page %>
+  </nav>
+<% end %>

@@ -1,0 +1,7 @@
+<footer class="record-footer">
+  <span class="record-footer__edited">
+    <%= l record.updated_at, format: :long %> 更新<% if edited_by(record).present? %>（<%= edited_by(record) %>）<% end %>
+  </span>
+  <%= link_to "編集", [ :edit, record ], class: "button" %>
+  <%= button_to "削除", record, method: :delete, class: "button button--danger", form: { data: { turbo_confirm: confirm } } %>
+</footer>

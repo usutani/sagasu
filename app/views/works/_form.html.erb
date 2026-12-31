@@ -1,0 +1,42 @@
+<%= form_with model: work, class: "form" do |form| %>
+  <%= render "shared/errors", record: work %>
+
+  <label class="field">
+    <span class="field__label">作品名</span>
+    <%= form.text_field :title, class: "field__input", required: true %>
+  </label>
+  <label class="field">
+    <span class="field__label">よみ</span>
+    <%= form.text_field :reading, class: "field__input" %>
+  </label>
+  <div class="form__columns">
+    <label class="field">
+      <span class="field__label">種別</span>
+      <%= form.select :kind, options_from("work.kinds", Work::KINDS), {}, class: "field__input" %>
+    </label>
+    <label class="field">
+      <span class="field__label">発表・発売の年月</span>
+      <%= form.text_field :released_on, class: "field__input", placeholder: "2024-05", autocomplete: "off" %>
+      <span class="field__hint">年だけでも、日まででも可</span>
+    </label>
+    <label class="field">
+      <span class="field__label">年月の種類</span>
+      <%= form.select :release_type, options_from("work.release_types", Work::RELEASE_TYPES), { include_blank: "指定なし" }, class: "field__input" %>
+    </label>
+  </div>
+
+  <%= render "shared/rows", form: form, association: :credits, blank: Credit.new, partial: "works/credit_fields",
+        legend: "クレジット", add_label: "クレジットを追加", hint: "名前を入力し、候補から当時の名義を選びます。" %>
+  <%= render "shared/rows", form: form, association: :links, blank: Link.new, partial: "shared/link_fields",
+        legend: "リンク", add_label: "リンクを追加" %>
+
+  <label class="field">
+    <span class="field__label">メモ</span>
+    <%= form.text_area :note, class: "field__input", rows: 4 %>
+  </label>
+
+  <div class="form__actions">
+    <%= form.submit submit, class: "button button--primary" %>
+    <%= link_to "やめる", work.persisted? ? work_path(work) : works_path, class: "button button--quiet" %>
+  </div>
+<% end %>

@@ -1,0 +1,82 @@
+class CreatorsController < ApplicationController
+  include Paginated
+
+  allow_access_tokens
+
+  before_action :set_creator, only: %i[ show edit update destroy ]
+
+  def index
+    creators = Creator.alphabetically
+    creators = creators.matching(params[:q]) if params[:q].present?
+    creators = creators.where(kind: params[:kind]) if params[:kind].present?
+
+    @creators = paginate(creators.includes(:names, :periods, :links, :editor))
+    @works_counts = Credit.where(creator: @creators).group(:creator_id).distinct.count(:work_id)
+  end
+
+  def show
+    @chronicle = @creator.chronicle(order: params[:order])
+  end
+
+  def new
+    @creator = Creator.new
+    @creator.names.build
+    @creator.periods.build
+    @creator.links.build
+  end
+
+  def create
+    @creator = Creator.new(creator_params)
+
+    if @creator.save
+      respond_to do |format|
+        format.html { redirect_to @creator, notice: "表現者を登録しました" }
+        format.json { render :show, status: :created, location: @creator }
+      end
+    else
+      render_invalid :new
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @creator.update(creator_params)
+      respond_to do |format|
+        format.html { redirect_to @creator, notice: "表現者を更新しました" }
+        format.json { @creator.reload; render :show }
+      end
+    else
+      render_invalid :edit
+    end
+  end
+
+  def destroy
+    @creator.destroy!
+
+    respond_to do |format|
+      format.html { redirect_to creators_path, notice: "表現者を削除しました" }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+    def set_creator
+      @creator = Creator.find(params[:id])
+    end
+
+    def creator_params
+      params.expect(creator: [ :kind, :occupation, :note,
+        names_attributes: [ [ :id, :name, :reading, :started_on, :ended_on, :note, :_destroy ] ],
+        periods_attributes: [ [ :id, :started_on, :ended_on, :ending, :note, :_destroy ] ],
+        links_attributes: [ [ :id, :url, :label, :_destroy ] ] ])
+    end
+
+    def render_invalid(template)
+      respond_to do |format|
+        format.html { render template, status: :unprocessable_entity }
+        format.json { render_json_error @creator.errors.full_messages, :unprocessable_entity }
+      end
+    end
+end

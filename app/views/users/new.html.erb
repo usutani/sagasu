@@ -1,0 +1,10 @@
+<% page_title "参加する" %>
+<section class="gate">
+  <h1 class="gate__brand">sagasu</h1>
+  <p class="gate__lead">招待されています。アカウントを作成してください。</p>
+  <%= form_with model: @user, url: join_path(params[:join_code]), method: :post, class: "form" do |form| %>
+    <%= render "shared/errors", record: @user %>
+    <%= render "users/fields", form: form %>
+    <%= form.submit "アカウントを作成", class: "button button--primary" %>
+  <% end %>
+</section>

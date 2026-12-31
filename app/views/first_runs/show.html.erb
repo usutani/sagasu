@@ -1,0 +1,10 @@
+<% page_title "はじめに" %>
+<section class="gate">
+  <h1 class="gate__brand">sagasu</h1>
+  <p class="gate__lead">最初のユーザーを作成します。このユーザーが管理者になります。</p>
+  <%= form_with model: @user, url: first_run_path, method: :post, class: "form" do |form| %>
+    <%= render "shared/errors", record: @user %>
+    <%= render "users/fields", form: form %>
+    <%= form.submit "作成してはじめる", class: "button button--primary" %>
+  <% end %>
+</section>

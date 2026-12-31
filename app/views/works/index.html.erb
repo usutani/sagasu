@@ -1,0 +1,46 @@
+<% page_title "作品" %>
+
+<header class="heading">
+  <h1 class="heading__title">作品</h1>
+  <%= link_to "作品を登録", new_work_path, class: "button button--primary" %>
+</header>
+
+<%= form_with url: works_path, method: :get, class: "filter", data: { controller: "auto-submit", action: "input->auto-submit#submit compositionend->auto-submit#submit", turbo_frame: "results", turbo_action: "replace" } do |form| %>
+  <label class="filter__item filter__item--wide">
+    <span class="filter__label">作品名・表現者名（旧名義も可）</span>
+    <%= form.search_field :q, value: params[:q], class: "field__input", autocomplete: "off" %>
+  </label>
+  <label class="filter__item">
+    <span class="filter__label">種別</span>
+    <%= form.select :kind, options_for_select(options_from("work.kinds", Work::KINDS), params[:kind]), { include_blank: "すべて" }, class: "field__input" %>
+  </label>
+  <label class="filter__item">
+    <span class="filter__label">年</span>
+    <%= form.select :year, options_for_select(Work.years.map { |year| [ "#{year}年", year ] }, params[:year]), { include_blank: "すべて" }, class: "field__input" %>
+  </label>
+  <label class="filter__item">
+    <span class="filter__label">並び</span>
+    <%= form.select :order, options_for_select([ [ "新しい順", "" ], [ "古い順", "oldest" ] ], params[:order]), {}, class: "field__input" %>
+  </label>
+  <noscript><%= form.submit "絞り込む", name: nil, class: "button" %></noscript>
+<% end %>
+
+<%= turbo_frame_tag "results", target: "_top" do %>
+  <% if @works.any? %>
+    <div class="chronicle">
+      <% @works.group_by { |work| PartialDate.year(work.released_on) }.each do |year, works| %>
+        <section class="chronicle__section">
+          <h2 class="chronicle__year"><%= year || "年月不明" %></h2>
+          <ol class="chronicle__entries">
+            <%= render partial: "works/entry", collection: works, as: :work %>
+          </ol>
+        </section>
+      <% end %>
+    </div>
+    <%= render "shared/pagination" %>
+  <% elsif request.query_parameters.compact_blank.any? %>
+    <p class="empty">条件に合う作品はありません。</p>
+  <% else %>
+    <p class="empty">作品はまだありません。先に<%= link_to "表現者を登録", new_creator_path %>しておくと、作品のクレジットに選べます。</p>
+  <% end %>
+<% end %>

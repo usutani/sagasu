@@ -1,0 +1,29 @@
+<% page_title "ユーザー" %>
+<header class="heading"><h1 class="heading__title">ユーザー</h1></header>
+
+<% if reset = flash[:password_reset] %>
+  <div class="panel panel--accent">
+    <%= render "shared/copyable", label: "#{reset["name"]}さんのパスワード再設定リンク（15分間有効）", value: reset["url"] %>
+  </div>
+<% end %>
+
+<ul class="table-list">
+  <% @users.each do |user| %>
+    <li class="table-list__item">
+      <span class="table-list__main"><%= user.name %></span>
+      <span class="table-list__detail"><%= t(user.role, scope: "user.roles") %></span>
+      <% if Current.user.admin? && user != Current.user %>
+        <%= button_to "再設定リンクを発行", user_password_reset_path(user), class: "button button--quiet" %>
+        <%= button_to "削除", user, method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "#{user.name}さんを削除します。登録した作品と表現者は残ります。" } } %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<section class="record__section">
+  <h2 class="record__heading">招待</h2>
+  <%= render "shared/copyable", label: "このリンクを知っている人は誰でも参加できます", value: join_url(@account.join_code) %>
+  <% if Current.user.admin? %>
+    <%= button_to "リンクを作り直す", join_code_path, method: :patch, class: "button button--quiet", form: { data: { turbo_confirm: "今のリンクは使えなくなります。" } } %>
+  <% end %>
+</section>

@@ -1,0 +1,77 @@
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.credit-list__item {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.credit-list__role,
+.credit-list__current {
+  color: var(--color-muted);
+}
+
+.credit-list__current {
+  margin-inline-start: 0.5rem;
+}
+
+.creator-list__item {
+  display: grid;
+  grid-template-columns: 1fr minmax(6rem, 12rem) 4.5rem;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-block: 0.65rem;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.creator-list__name {
+  margin-inline-end: 0.5rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.creator-list__name:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.creator-list__former,
+.creator-list__occupation,
+.creator-list__count {
+  color: var(--color-muted);
+}
+
+.creator-list__count {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.table-list {
+  margin-block: 1rem;
+}
+
+.table-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.table-list__main {
+  flex: 1;
+  font-weight: 700;
+}
+
+.table-list__detail {
+  color: var(--color-muted);
+}

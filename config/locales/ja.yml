@@ -1,0 +1,96 @@
+ja:
+  # 画面上の「表現者」という呼び名は、このファイルとビュー、コントローラーの文言で決まります（コード上は Creator）。
+  creator:
+    kinds:
+      person: 個人
+      group: 団体
+    endings:
+      hiatus: 活動休止
+      retirement: 引退
+      disbandment: 解散
+      death: 逝去
+      finished: 活動終了
+  work:
+    kinds:
+      film: 映画
+      tv: テレビ
+      video: 配信・映像
+      stage: 舞台
+      music: 音楽
+      book: 書籍
+      comic: 漫画
+      art: 美術
+      game: ゲーム
+      other: その他
+    release_types:
+      announced: 発表
+      released: 発売
+      opened: 公開
+      broadcast: 放送
+      streamed: 配信
+      staged: 上演
+  user:
+    roles:
+      admin: 管理者
+      member: メンバー
+  access_token:
+    permissions:
+      read: 閲覧のみ
+      write: 登録・更新・削除も可
+  activerecord:
+    models:
+      creator: 表現者
+      work: 作品
+      user: ユーザー
+    attributes:
+      creator:
+        names: 名義
+        kind: 区分
+        occupation: 肩書き
+        note: メモ
+      creator/names: &name
+        name: 名義
+        started_on: 名義の使用開始
+        ended_on: 名義の使用終了
+      creator/name: *name
+      creator/periods: &period
+        started_on: 活動の開始
+        ended_on: 活動の終了
+        ending: 終了の理由
+      creator/period: *period
+      creator/links: &link
+        url: リンクのURL
+      work:
+        title: 作品名
+        kind: 種別
+        released_on: 発表・発売の年月
+        release_type: 年月の種類
+        credits: クレジット
+      work/credits: &credit
+        creator: クレジットの表現者
+        name: クレジットの名義
+      credit: *credit
+      work/links: *link
+      link: *link
+      user:
+        name: 名前
+        email_address: メールアドレス
+        password: パスワード
+      access_token:
+        name: トークンの名前
+        permission: 権限
+    errors:
+      messages:
+        invalid_partial_date: は「2024」「2024-05」「2024-05-12」のいずれかの形で入力してください
+        before_start: は開始より後にしてください
+      models:
+        work:
+          attributes:
+            credits:
+              taken: に同じ表現者と役割の組み合わせが重複しています
+        work/credits:
+          attributes: &pick
+            creator:
+              required: を候補から選んでください
+        credit:
+          attributes: *pick

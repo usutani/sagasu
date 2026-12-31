@@ -1,0 +1,43 @@
+.picker {
+  position: relative;
+}
+
+.picker__results {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  max-block-size: 18rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.picker__option {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  background: none;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+}
+
+.picker__option:hover,
+.picker__option:focus {
+  background: var(--color-tint);
+  outline: none;
+}
+
+.picker__detail,
+.picker__empty {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.picker__empty {
+  padding: 0.5rem 0.75rem;
+}
