@@ -17,17 +17,18 @@ mise use -g ruby@4.0.10
 ```sh
 git clone https://github.com/usutani/sagasu.git
 cd sagasu
-bin/setup --skip-server   # gem とデータベースを用意します。架空のサンプルデータも入ります
-bin/dev                   # http://localhost:3000
+bin/setup --skip-server
+bin/dev
 ```
 
-開発環境には `admin@example.com` / `password` でログインできます。登録した内容は `storage/development.sqlite3` に保存されます。
+`bin/setup` は gem とデータベースを用意し、架空のサンプルデータも入れます。
+起動したら http://localhost:3000 を開きます。開発環境には `admin@example.com` / `password` でログインできます。登録した内容は `storage/development.sqlite3` に保存されます。
 
-最新版にするときは、次を実行してから起動し直します。
+最新版にするときは、次を実行してから起動し直します。gem の追加やデータベースの変更も反映します。
 
 ```sh
 git pull
-bin/setup --skip-server   # gem の追加やデータベースの変更も反映します
+bin/setup --skip-server
 ```
 
 本番環境にはサンプルデータを入れません。ユーザーがいない状態で開くと初期設定の画面になり、最初のユーザーが管理者になります。
@@ -121,6 +122,28 @@ docker start sagasu
 ```
 
 `before-restore` がすでにあると安全のため止まります。前回の分が不要になったら、消すか名前を変えてください。
+
+### 開発環境の場合
+
+Docker を使わず `bin/dev` で動かしているときは、次のコマンドで控えを作ります。控えは `storage/backups` に入ります。
+
+```sh
+bin/rails sagasu:backup
+```
+
+戻すときは、`bin/dev` を `Ctrl + C` で止めてから実行します。今のデータは `storage/before-restore` に残します。
+控えの名前（`development-20270101-030000.sqlite3`）は、戻したいものに変えてください。
+
+```sh
+mkdir storage/before-restore &&
+  mv storage/development.sqlite3* storage/before-restore/ &&
+  cp storage/backups/development-20270101-030000.sqlite3 storage/development.sqlite3 &&
+  bin/rails db:prepare
+```
+
+`db:prepare` は、控えを作った後に加わったデータベースの変更を反映します。
+
+`bin/rails db:reset` と `bin/setup --reset` は、登録したデータをすべて消してサンプルデータに戻します。
 
 ## ライセンス
 
