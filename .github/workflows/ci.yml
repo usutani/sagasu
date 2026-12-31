@@ -89,3 +89,32 @@ jobs:
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t sagasu .
+
+      - name: Start as described in the README
+        run: |
+          docker run -d -p 8080:80 \
+            -e SECRET_KEY_BASE=$(openssl rand -hex 64) \
+            -e DISABLE_SSL=1 \
+            -v sagasu_storage:/rails/storage --name sagasu sagasu
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS -o /dev/null http://localhost:8080/up
+
+      - name: Check that a new installation asks for its first user
+        run: |
+          curl -fsSL http://localhost:8080/ | tee page.html | grep "最初のユーザーを作成します"
+          stylesheet=$(grep -o '/assets/application-[^"]*\.css' page.html | head -1)
+          curl -fsS -o /dev/null "http://localhost:8080$stylesheet"
+          docker exec sagasu test -s storage/production.sqlite3
+
+      - name: Show logs
+        if: always()
+        run: docker logs sagasu
