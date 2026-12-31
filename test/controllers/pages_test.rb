@@ -54,6 +54,13 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_select ".chronicle__detail", "DVD 発売・出演・水瀬 はな名義"
   end
 
+  test "a long chronicle takes no more queries than a short one" do
+    get creator_path(@creator)
+    before = count_queries { get creator_path(@creator) }
+    5.times { |i| create_work("作品#{i}", "2010", @creator, Creator.create!(names_attributes: [ { name: "共演#{i}" } ])) }
+    assert_equal before, count_queries { get creator_path(@creator) }
+  end
+
   test "invalid forms come back with messages" do
     post works_path, params: { work: { title: "x", kind: "film", credits_attributes: { "0" => { creator_id: "", role: "主演" } } } }
     assert_response :unprocessable_entity
@@ -63,4 +70,12 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select ".form__errors li", "名義を入力してください"
   end
+
+  private
+    def count_queries(&block)
+      queries = []
+      counter = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+      queries.size
+    end
 end

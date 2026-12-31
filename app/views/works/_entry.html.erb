@@ -6,7 +6,7 @@
   <div class="chronicle__body">
     <%= link_to work.title, work, class: "chronicle__title" %>
     <% if creator %>
-      <% credits = work.listed_credits.select { |credit| credit.creator_id == creator.id } %>
+      <% credits = work.credits.select { |credit| credit.creator_id == creator.id } %>
       <% details = credits.flat_map { |credit| [ credit.role, ("#{credit.credited_name.name}名義" if credit.credited_name != creator.current_name) ] } %>
       <% details.unshift(release_name(release)) if release && work.releases.many? %>
       <span class="chronicle__detail"><%= details.compact_blank.uniq.join("・") %></span>

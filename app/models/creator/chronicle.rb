@@ -26,7 +26,10 @@ class Creator::Chronicle
 
   private
     def works
-      @works ||= creator.works.kept.includes(:releases, credits: [ :name, creator: :names ]).to_a
+      @works ||= creator.works.kept.includes(:releases, credits: :name).to_a.each do |work|
+        # Only the creator's own credits are shown, so there's no need to load everyone else's names.
+        work.credits.each { |credit| credit.creator = creator if credit.creator_id == creator.id }
+      end
     end
 
     def entries
