@@ -5,12 +5,30 @@
 
 ## はじめる
 
+Ruby 4.0.10 が必要です。[mise](https://mise.jdx.dev/) なら次のように入れられます。rbenv などでもかまいません。
+Mac では先に `xcode-select --install` を実行しておきます。Windows では WSL の中で動かします。
+
 ```sh
-bin/setup --skip-server   # 架空のサンプルデータも入ります
+mise use -g ruby@4.0.10
+```
+
+クローンして起動します。
+
+```sh
+git clone https://github.com/usutani/sagasu.git
+cd sagasu
+bin/setup --skip-server   # gem とデータベースを用意します。架空のサンプルデータも入ります
 bin/dev                   # http://localhost:3000
 ```
 
-開発環境には `admin@example.com` / `password` でログインできます。
+開発環境には `admin@example.com` / `password` でログインできます。登録した内容は `storage/development.sqlite3` に保存されます。
+
+最新版にするときは、次を実行してから起動し直します。
+
+```sh
+git pull
+bin/setup --skip-server   # gem の追加やデータベースの変更も反映します
+```
 
 本番環境にはサンプルデータを入れません。ユーザーがいない状態で開くと初期設定の画面になり、最初のユーザーが管理者になります。
 2 人目以降は「ユーザー」画面の招待リンクから参加します。メールは送信しないので、パスワードを忘れた人には管理者が再設定リンクを発行して渡します。
