@@ -1,5 +1,6 @@
 <%= form_with model: work, class: "form" do |form| %>
   <%= render "shared/errors", record: work %>
+  <%= render "shared/similar_warning", record: work, similar: @similar if @similar %>
 
   <label class="field">
     <span class="field__label">作品名</span>
@@ -28,6 +29,9 @@
 
   <div class="form__actions">
     <%= form.submit submit, class: "button button--primary" %>
+    <% if @similar %>
+      <%= form.button "別の作品として登録する", name: "allow_similar", value: "1", class: "button" %>
+    <% end %>
     <%= link_to "やめる", work.persisted? ? work_path(work) : works_path, class: "button button--quiet" %>
   </div>
 <% end %>

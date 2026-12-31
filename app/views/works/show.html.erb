@@ -43,5 +43,7 @@
     </section>
   <% end %>
 
+  <%= render "shared/similar", record: @work, similar: @work.similar %>
+
   <%= render "shared/record_footer", record: @work, confirm: "「#{@work.title}」をごみ箱に移します。" %>
 </article>

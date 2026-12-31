@@ -1,5 +1,5 @@
 class Work < ApplicationRecord
-  include Editable, Linkable, Searchable, Trashable
+  include Editable, Linkable, Mergeable, Searchable, Trashable
 
   KINDS = %w[ film tv video stage music book comic art game other ]
 
@@ -32,6 +32,13 @@ class Work < ApplicationRecord
     credits.reject { |credit| credit.creator&.trashed? }
   end
 
+  # Possibly the same work, registered twice. A film of a book shares its title but isn't the same work.
+  def similar
+    others = self.class.kept.where.not(id: id).with_word([ title, reading ])
+    others = others.where(kind: [ kind, "other" ]) unless kind == "other"
+    others.newest_first.limit(10).includes(:releases, :links, :editor, credits: [ :name, creator: :names ]).to_a
+  end
+
   def later_releases
     releases.drop(1)
   end
@@ -55,6 +62,39 @@ class Work < ApplicationRecord
     def no_repeated_credits
       kept = credits.reject(&:marked_for_destruction?)
       errors.add :credits, :taken if kept.uniq { |credit| [ credit.creator_id, credit.role ] }.size < kept.size
+    end
+
+    def fill_in_from(other)
+      self.reading ||= other.reading
+    end
+
+    # The duplicate keeps its own rows, so that it still makes sense in the trash.
+    def take_ties_of(other)
+      other.releases.each { |release| take_release release }
+      other.credits.each { |credit| take_credit credit }
+    end
+
+    # "2010" and "2010-11" are the same occasion, known more or less closely.
+    def take_release(release)
+      own = releases.reload.detect do |candidate|
+        candidate.label == release.label && PartialDate.compare(candidate.released_on, release.released_on).zero? &&
+          [ candidate.release_type, release.release_type ].compact.uniq.size < 2
+      end
+
+      if own
+        own.update!(released_on: [ own.released_on, release.released_on ].max_by(&:length), release_type: own.release_type || release.release_type)
+      else
+        releases.create!(release.slice(:released_on, :release_type, :label))
+      end
+    end
+
+    # Unvalidated, as the creator may be in the trash for now.
+    def take_credit(credit)
+      same_creator = credits.where(creator_id: credit.creator_id)
+
+      unless same_creator.exists?(role: credit.role) || (credit.role.nil? && same_creator.exists?)
+        credits.build(credit.slice(:creator_id, :name_id, :role)).save!(validate: false)
+      end
     end
 
     def searchable_words

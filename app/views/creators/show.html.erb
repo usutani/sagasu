@@ -85,5 +85,7 @@
     </div>
   </section>
 
+  <%= render "shared/similar", record: @creator, similar: @creator.similar %>
+
   <%= render "shared/record_footer", record: @creator, confirm: "「#{@creator.name}」をごみ箱に移します。作品は残りますが、クレジットと、団体・メンバーの記録には表示されなくなります。" %>
 </article>

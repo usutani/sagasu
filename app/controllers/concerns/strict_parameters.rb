@@ -20,9 +20,9 @@ module StrictParameters
   end
 
   private
-    def expect_strictly(root, filters)
+    def expect_strictly(root, filters, besides: [])
       params.expect(root => filters).tap do |permitted|
-        reject_unknown (request.request_parameters.keys - [ root.to_s ]) + unknown_keys(params[root], permitted, root.to_s)
+        reject_unknown (request.request_parameters.keys - [ root, *besides ].map(&:to_s)) + unknown_keys(params[root], permitted, root.to_s)
       end
     rescue ActionController::ParameterMissing
       # Also raised when nothing sent was usable, in which case the keys say more.

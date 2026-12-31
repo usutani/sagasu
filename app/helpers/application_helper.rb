@@ -26,6 +26,20 @@ module ApplicationHelper
     link_to label, path, class: class_names("site-header__link", "site-header__link--current": active), aria: { current: ("page" if active) }
   end
 
+  def record_name(record)
+    record.is_a?(Work) ? record.title : record.name
+  end
+
+  # Enough to tell namesakes apart.
+  def record_summary(record)
+    if record.is_a?(Work)
+      [ t(record.kind, scope: "work.kinds"), partial_date(record.released_on), *record.listed_credits.map { |credit| credit.credited_name.name }.uniq.first(3) ]
+    else
+      [ t(record.kind, scope: "creator.kinds"), record.occupation, *record.former_names.map(&:name),
+        ("#{partial_date(record.periods.first.started_on)}から活動" if record.periods.any?) ]
+    end.compact_blank.join("・")
+  end
+
   def edited_by(record)
     [ record.editor&.name, (record.edited_via && "#{record.edited_via}経由") ].compact.join("・")
   end

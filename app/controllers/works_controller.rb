@@ -1,5 +1,5 @@
 class WorksController < ApplicationController
-  include Paginated
+  include Paginated, DuplicateChecked
 
   allow_access_tokens
   allow_query :q, :kind, :year, :order, :page, only: :index
@@ -28,7 +28,9 @@ class WorksController < ApplicationController
   def create
     @work = Work.new(work_params)
 
-    if @work.save
+    if @work.valid? && @similar = similar_to(@work)
+      render_similar
+    elsif @work.save
       respond_to do |format|
         format.html { redirect_to @work, notice: "作品を登録しました" }
         format.json { @work.reload; render :show, status: :created, location: @work }
@@ -70,7 +72,7 @@ class WorksController < ApplicationController
       expect_strictly(:work, [ :title, :reading, :kind, :note,
         releases_attributes: [ [ :id, :released_on, :release_type, :label, :_destroy ] ],
         credits_attributes: [ [ :id, :creator_id, :name_id, :role, :_destroy ] ],
-        links_attributes: [ [ :id, :url, :label, :_destroy ] ] ])
+        links_attributes: [ [ :id, :url, :label, :_destroy ] ] ], besides: [ :allow_similar ])
     end
 
     def render_invalid(template)

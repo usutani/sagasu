@@ -1,0 +1,11 @@
+<div class="panel panel--accent" role="alert">
+  <p>同じ名前かよみの<%= record.model_name.human %>がすでに登録されています。同じものなら、登録済みのほうを編集してください。別のものなら、下の「別の<%= record.model_name.human %>として登録する」を押してください。</p>
+  <ul class="table-list">
+    <% similar.each do |other| %>
+      <li class="table-list__item">
+        <%= link_to record_name(other), other, class: "table-list__main", target: "_blank" %>
+        <span class="table-list__detail"><%= record_summary(other) %></span>
+      </li>
+    <% end %>
+  </ul>
+</div>

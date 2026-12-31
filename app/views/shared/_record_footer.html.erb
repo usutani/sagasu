@@ -2,6 +2,9 @@
   <span class="record-footer__edited">
     <%= l record.updated_at, format: :long %> 更新<% if edited_by(record).present? %>（<%= edited_by(record) %>）<% end %>
   </span>
+  <% if record.is_a?(Creator) %>
+    <%= link_to "別の登録とまとめる", new_creator_merge_path(record), class: "button button--quiet" %>
+  <% end %>
   <%= link_to "編集", [ :edit, record ], class: "button" %>
   <%= button_to "削除", record, method: :delete, class: "button button--danger", form: { data: { turbo_confirm: confirm } } %>
 </footer>

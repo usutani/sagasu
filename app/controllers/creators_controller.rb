@@ -1,5 +1,5 @@
 class CreatorsController < ApplicationController
-  include Paginated
+  include Paginated, DuplicateChecked
 
   allow_access_tokens
   allow_query :q, :kind, :page, only: :index
@@ -29,7 +29,9 @@ class CreatorsController < ApplicationController
   def create
     @creator = Creator.new(creator_params)
 
-    if @creator.save
+    if @creator.valid? && @similar = similar_to(@creator)
+      render_similar
+    elsif @creator.save
       respond_to do |format|
         format.html { redirect_to @creator, notice: "表現者を登録しました" }
         format.json { render :show, status: :created, location: @creator }
@@ -72,7 +74,7 @@ class CreatorsController < ApplicationController
         names_attributes: [ [ :id, :name, :reading, :started_on, :ended_on, :note, :_destroy ] ],
         periods_attributes: [ [ :id, :started_on, :ended_on, :ending, :note, :_destroy ] ],
         memberships_attributes: [ [ :id, :member_id, :role, :started_on, :ended_on, :_destroy ] ],
-        links_attributes: [ [ :id, :url, :label, :_destroy ] ] ])
+        links_attributes: [ [ :id, :url, :label, :_destroy ] ] ], besides: [ :allow_similar ])
     end
 
     def render_invalid(template)

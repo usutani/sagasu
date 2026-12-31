@@ -1,5 +1,6 @@
 <%= form_with model: creator, class: "form" do |form| %>
   <%= render "shared/errors", record: creator %>
+  <%= render "shared/similar_warning", record: creator, similar: @similar if @similar %>
 
   <div class="form__columns">
     <label class="field">
@@ -28,6 +29,9 @@
 
   <div class="form__actions">
     <%= form.submit submit, class: "button button--primary" %>
+    <% if @similar %>
+      <%= form.button "別の表現者として登録する", name: "allow_similar", value: "1", class: "button" %>
+    <% end %>
     <%= link_to "やめる", creator.persisted? ? creator_path(creator) : creators_path, class: "button button--quiet" %>
   </div>
 <% end %>

@@ -1,6 +1,6 @@
 # 表現者: a person or a group that makes or performs works.
 class Creator < ApplicationRecord
-  include Editable, Linkable, Searchable, Trashable
+  include Editable, Linkable, Mergeable, Searchable, Trashable
 
   KINDS = %w[ person group ]
 
@@ -47,6 +47,12 @@ class Creator < ApplicationRecord
     affiliations.reject { |affiliation| affiliation.group.trashed? }
   end
 
+  # Possibly the same creator, registered twice. Namesakes do exist.
+  def similar
+    self.class.kept.where.not(id: id).where(kind: kind).with_word(kept_names.flat_map { |name| [ name.name, name.reading ] })
+      .alphabetically.limit(10).includes(:names, :periods, :links, :editor, memberships: :member, affiliations: :group).to_a
+  end
+
   def chronicle(order: nil)
     Chronicle.new(self, order: order)
   end
@@ -77,6 +83,51 @@ class Creator < ApplicationRecord
     def no_repeated_memberships
       if kept_memberships.uniq { |membership| [ membership.member_id, membership.started_on ] }.size < kept_memberships.size
         errors.add :memberships, :taken
+      end
+    end
+
+    def fill_in_from(other)
+      self.occupation ||= other.occupation
+    end
+
+    def take_ties_of(other)
+      name_ids = other.names.to_h { |name| [ name.id, take_name(name).id ] }
+
+      other.credits.each { |credit| take_credit credit, name_ids[credit.name_id] }
+      other.memberships.each { |membership| take_membership memberships, membership, :member_id, group: self }
+      other.affiliations.each { |affiliation| take_membership affiliations, affiliation, :group_id, member: self }
+      other.periods.each { |period| periods.create!(period.slice(:started_on, :ended_on, :ending, :note)) } if periods.none?
+    end
+
+    # The duplicate keeps its own names, so that it still makes sense in the trash.
+    def take_name(name)
+      own = names.detect { |candidate| Searchable.fold(candidate.name) == Searchable.fold(name.name) }
+      return names.create!(name.slice(:name, :reading, :started_on, :ended_on, :note)) unless own
+
+      own.reading ||= name.reading
+      own.note = own.note.presence || name.note
+      own.assign_attributes(name.slice(:started_on, :ended_on)) unless own.started_on || own.ended_on
+      own.save!
+      own
+    end
+
+    def take_credit(credit, name_id)
+      same_work = Credit.where(creator_id: id, work_id: credit.work_id)
+
+      if same_work.exists?(role: credit.role) || (credit.role.nil? && same_work.exists?)
+        credit.destroy!
+      else
+        credit.update!(creator_id: id, name_id: name_id)
+      end
+    end
+
+    def take_membership(own, membership, counterpart, change)
+      with_itself = membership[counterpart] == id
+
+      if with_itself || own.exists?(counterpart => membership[counterpart], started_on: membership.started_on)
+        membership.destroy!
+      else
+        membership.update!(change)
       end
     end
 

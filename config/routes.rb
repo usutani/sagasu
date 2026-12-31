@@ -1,8 +1,12 @@
 Rails.application.routes.draw do
   root "works#index"
 
-  resources :works
-  resources :creators
+  resources :works do
+    resource :merge, only: %i[ new create ], module: :works
+  end
+  resources :creators do
+    resource :merge, only: %i[ new create ], module: :creators
+  end
   resource :trash, only: :show
   namespace :trash do
     resources :creators, :works, only: %i[ update destroy ]

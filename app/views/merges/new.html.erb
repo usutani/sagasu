@@ -1,0 +1,50 @@
+<% page_title "1つにまとめる" %>
+<header class="heading"><h1 class="heading__title">1つにまとめる</h1></header>
+
+<% if @other %>
+  <dl class="facts">
+    <dt class="facts__term">残す登録</dt>
+    <dd class="facts__detail"><%= link_to record_name(@record), @record %> <span class="facts__range"><%= record_summary(@record) %></span></dd>
+    <dt class="facts__term">まとめる登録</dt>
+    <dd class="facts__detail"><%= link_to record_name(@other), @other %> <span class="facts__range"><%= record_summary(@other) %></span></dd>
+  </dl>
+
+  <div class="record__section">
+    <ul class="bullets">
+      <% if @record.is_a?(Creator) %>
+        <li>名義、クレジット、所属、リンク、メモを「残す登録」に引き継ぎます。</li>
+        <li>肩書きと活動時期は「残す登録」を優先し、空のときだけ引き継ぎます。</li>
+        <li>名義の使用時期によっては、表示される名前が変わります。まとめたあとに確認してください。</li>
+      <% else %>
+        <li>年月、クレジット、リンク、メモを「残す登録」に引き継ぎます。</li>
+        <li>作品名と種別は「残す登録」のままです。</li>
+      <% end %>
+      <li>「まとめる登録」はごみ箱に移ります。ごみ箱から戻しても、まとめる前の状態には戻りません。</li>
+    </ul>
+  </div>
+
+  <div class="record__section form__actions">
+    <%= button_to "1つにまとめる", [ @record, :merge ], params: { other_id: @other.id }, class: "button button--primary" %>
+    <%= link_to "残すほうを入れ替える", polymorphic_path([ :new, @other, :merge ], other_id: @record.id), class: "button" %>
+    <%= link_to "やめる", @record, class: "button button--quiet" %>
+  </div>
+<% else %>
+  <p>「<%= record_name @record %>」に、同じ<%= @record.model_name.human %>の別の登録をまとめます。</p>
+
+  <% if @record.is_a?(Creator) %>
+    <%= form_with url: new_creator_merge_path(@record), method: :get, class: "form record__section" do |form| %>
+      <div class="field picker" data-controller="picker" data-picker-url-value="<%= names_path %>" data-action="keydown->picker#navigate focusout->picker#leave">
+        <label class="field__label" for="merge_query">まとめる<%= t(@record.kind, scope: "creator.kinds") %></label>
+        <input type="text" id="merge_query" class="field__input" autocomplete="off" data-picker-target="query" data-action="input->picker#search compositionend->picker#search">
+        <%= hidden_field_tag :other_id, nil, id: nil, data: { picker_target: "creator" } %>
+        <div class="picker__results" data-picker-target="results" data-action="mousedown->picker#keepFocus" aria-live="polite" hidden></div>
+      </div>
+      <div class="form__actions">
+        <%= form.submit "確認へ進む", name: nil, class: "button button--primary" %>
+        <%= link_to "やめる", @record, class: "button button--quiet" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render "shared/similar", record: @record, similar: @record.similar %>
+<% end %>

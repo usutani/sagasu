@@ -4,7 +4,7 @@
 <% if @records.any? %>
   <ul class="table-list">
     <% @records.each do |record| %>
-      <% name = record.is_a?(Work) ? record.title : record.name %>
+      <% name = record_name(record) %>
       <li class="table-list__item">
         <span class="table-list__main"><%= name %></span>
         <span class="table-list__detail"><%= record.model_name.human %></span>

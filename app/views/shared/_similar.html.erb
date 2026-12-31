@@ -1,0 +1,14 @@
+<% if similar.any? %>
+  <section class="record__section">
+    <h2 class="record__heading">似た登録</h2>
+    <ul class="table-list">
+      <% similar.each do |other| %>
+        <li class="table-list__item">
+          <%= link_to record_name(other), other, class: "table-list__main" %>
+          <span class="table-list__detail"><%= record_summary(other) %></span>
+          <%= link_to "1つにまとめる", polymorphic_path([ :new, record, :merge ], other_id: other.id), class: "button button--quiet" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
