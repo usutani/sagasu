@@ -1,0 +1,21 @@
+<% page_title "ごみ箱" %>
+<header class="heading"><h1 class="heading__title">ごみ箱</h1></header>
+
+<% if @records.any? %>
+  <ul class="table-list">
+    <% @records.each do |record| %>
+      <% name = record.is_a?(Work) ? record.title : record.name %>
+      <li class="table-list__item">
+        <span class="table-list__main"><%= name %></span>
+        <span class="table-list__detail"><%= record.model_name.human %></span>
+        <span class="table-list__detail"><%= l record.trashed_at, format: :short %> に削除<% if edited_by(record).present? %>（<%= edited_by(record) %>）<% end %></span>
+        <%= button_to "元に戻す", [ :trash, record ], method: :patch, class: "button" %>
+        <% if Current.user.admin? %>
+          <%= button_to "完全に削除", [ :trash, record ], method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "「#{name}」を完全に削除します。元に戻せません。" } } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty">ごみ箱は空です。</p>
+<% end %>

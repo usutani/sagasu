@@ -4,6 +4,12 @@ writer:
   token_digest: <%= OpenSSL::Digest::SHA256.hexdigest("write-token") %>
   permission: write
 
+deleter:
+  user: member
+  name: Cleaner
+  token_digest: <%= OpenSSL::Digest::SHA256.hexdigest("delete-token") %>
+  permission: delete
+
 reader:
   user: member
   name: Reader

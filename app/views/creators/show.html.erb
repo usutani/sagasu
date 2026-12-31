@@ -27,10 +27,10 @@
           </dd>
         <% end %>
       <% end %>
-      <% current, former = @creator.memberships.includes(:member).partition { |membership| membership.ended_on.nil? } %>
+      <% current, former = @creator.listed_memberships.partition { |membership| membership.ended_on.nil? } %>
       <%= render "memberships", term: "メンバー", memberships: current, other: :member %>
       <%= render "memberships", term: "元メンバー", memberships: former, other: :member %>
-      <%= render "memberships", term: "所属", memberships: @creator.affiliations.includes(:group), other: :group %>
+      <%= render "memberships", term: "所属", memberships: @creator.listed_affiliations, other: :group %>
     </dl>
     <%= render "shared/links", links: @creator.links %>
     <% if @creator.note.present? %><div class="record__note"><%= simple_format h(@creator.note) %></div><% end %>
@@ -85,5 +85,5 @@
     </div>
   </section>
 
-  <%= render "shared/record_footer", record: @creator, confirm: "「#{@creator.name}」を削除します。作品は残りますが、クレジットと、団体・メンバーの記録からは外れます。元に戻せません。" %>
+  <%= render "shared/record_footer", record: @creator, confirm: "「#{@creator.name}」をごみ箱に移します。作品は残りますが、クレジットと、団体・メンバーの記録には表示されなくなります。" %>
 </article>

@@ -9,8 +9,13 @@ class Creator::Membership < ApplicationRecord
   normalizes :role, with: -> { _1.strip.presence }
 
   validate :member_is_not_the_group
+  validate :member_is_kept, if: :member_id_changed?
 
   private
+    def member_is_kept
+      errors.add :member, :trashed if member&.trashed?
+    end
+
     def member_is_not_the_group
       errors.add :member, :same_as_group if member && member == group
     end

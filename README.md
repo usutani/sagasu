@@ -19,11 +19,11 @@ bin/dev                   # http://localhost:3000
 
 自動登録や自動更新の機能はアプリにありません。代わりに、作品と表現者を画面と同じように操作できる JSON API を用意しています。
 
-1. 「プロフィール」画面でアクセストークンを発行します（閲覧のみ／登録・更新・削除も可）。
+1. 「プロフィール」画面でアクセストークンを発行します（閲覧のみ／登録・更新も可／削除も可）。
 2. エージェントに、アプリの URL とトークンを渡し、`https://<ホスト>/api.md` を読むように伝えます。
 
 エージェントが更新した記録には、トークンの名前が「Claude経由」のように残ります。
-トークンで操作できるのは作品と表現者だけです。ユーザー、招待、トークンの管理はできません。
+トークンで操作できるのは作品と表現者だけです。ユーザー、招待、トークンの管理と、ごみ箱の操作はできません。
 
 ## データの構造
 
@@ -42,6 +42,12 @@ bin/dev                   # http://localhost:3000
 - 作品の一覧は最も古い年月で並びます。`works.released_on` はそのための控えで、`Work::Release` から自動で決まります。
 - クレジットに名義の指定がなければ、作品の最も古い年月の時点で使っていた名義を表示します。
 - 「表現者」という呼び名を変えるときは、`config/locales/ja.yml`、ビュー、コントローラーの文言を置き換えます。
+
+## 削除と復元
+
+作品や表現者を削除すると「ごみ箱」に移ります。誰でも元に戻せ、クレジットや所属などのつながりもそのまま復活します。
+自動で空になることはありません。完全に削除できるのは管理者だけです。
+編集で上書きした内容や外した行は、ごみ箱には残りません。必要ならバックアップから探します。
 
 ## 構成
 
@@ -64,8 +70,34 @@ docker run -d -p 80:80 -p 443:443 \
   -v sagasu_storage:/rails/storage --name sagasu sagasu
 ```
 
-データは `/rails/storage` の SQLite ファイルにすべて入ります。このボリュームをバックアップしてください。
 閉じたネットワークで HTTP のまま使うときは、`TLS_DOMAIN` の代わりに `-e DISABLE_SSL=1` を渡します。
+
+## バックアップと復元
+
+データは `/rails/storage/production.sqlite3` にすべて入ります。
+動作中にこのファイルをそのままコピーすると、壊れた控えになることがあります。次のコマンドなら、動かしたまま安全に控えを作れます。
+
+```sh
+docker exec sagasu bin/rails sagasu:backup   # 作った控えの場所が表示されます
+docker cp sagasu:/rails/storage/backups/. ./sagasu-backups
+```
+
+控えはまず同じボリュームに作られるので、`docker cp` などで必ず別の場所にも移してください。古い控えは自動では消えません。
+控えにはユーザーのメールアドレスなども含まれるので、人の目に触れない場所に置きます。毎日作るなら、上の 2 行を cron に登録します。
+
+復元するときは、アプリを止めてからファイルを入れ替えます。今のデータは `before-restore` に残します。
+
+```sh
+docker stop sagasu
+docker run --rm -v sagasu_storage:/rails/storage sagasu bash -ec '
+  cd storage
+  mkdir before-restore
+  mv production.sqlite3* before-restore/
+  cp backups/production-20270101-030000.sqlite3 production.sqlite3'   # 戻したい控えの名前に変える
+docker start sagasu
+```
+
+`before-restore` がすでにあると安全のため止まります。前回の分が不要になったら、消すか名前を変えてください。
 
 ## ライセンス
 

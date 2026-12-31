@@ -27,7 +27,11 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal [ "主演" ], response.parsed_body["works"][0]["roles"]
 
     delete creator_path(creator["id"]), headers: bearer("write-token")
+    assert_response :forbidden
+    delete creator_path(creator["id"]), headers: bearer("delete-token")
     assert_response :no_content
+    get creator_path(creator["id"]), headers: bearer("read-token")
+    assert_response :not_found
   end
 
   test "an agent records someone joining and leaving a group" do
@@ -73,6 +77,27 @@ class ApiTest < ActionDispatch::IntegrationTest
 
     get work_path(0), headers: bearer("read-token")
     assert_response :not_found
+  end
+
+  test "names the keys it doesn't know and saves nothing" do
+    assert_no_difference -> { Work.count } do
+      { { work: { title: "a", release_type: "opened" } } => "work.release_type",
+        { work: { title: "a", releases_attributes: [ { released_on: "2024" }, { released_on: "2025", date: "x" } ] } } => "work.releases_attributes[1].date",
+        { work: { title: "a", releases_attributes: "2024" } } => "work.releases_attributes",
+        { work: { title: { ja: "a" } } } => "work.title",
+        { work: { released_on: "2024" } } => "work.released_on",
+        { work: { title: "a" }, kind: "film" } => "kind" }.each do |body, key|
+        post works_path, headers: bearer("write-token"), as: :json, params: body
+        assert_response :bad_request
+        assert_equal [ "知らない項目があります: #{key}" ], response.parsed_body["errors"]
+      end
+
+      post works_path, headers: bearer("write-token"), as: :json, params: { title: "a" }
+      assert_response :bad_request
+    end
+
+    get works_path(yaer: 2024), headers: bearer("read-token")
+    assert_response :bad_request
   end
 
   test "read tokens can't write, and no token reaches account settings" do

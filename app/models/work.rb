@@ -1,5 +1,5 @@
 class Work < ApplicationRecord
-  include Editable, Linkable, Searchable
+  include Editable, Linkable, Searchable, Trashable
 
   KINDS = %w[ film tv video stage music book comic art game other ]
 
@@ -24,7 +24,12 @@ class Work < ApplicationRecord
 
   # By title, or by any name of anyone credited.
   scope :search, ->(query) do
-    matching(query).or(where(id: Credit.where(creator_id: Creator.matching(query).select(:id)).select(:work_id)))
+    matching(query).or(where(id: Credit.where(creator_id: Creator.kept.matching(query).select(:id)).select(:work_id)))
+  end
+
+  # Credits of creators in the trash stay out of sight.
+  def listed_credits
+    credits.reject { |credit| credit.creator&.trashed? }
   end
 
   def later_releases

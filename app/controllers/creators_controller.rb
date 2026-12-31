@@ -2,16 +2,17 @@ class CreatorsController < ApplicationController
   include Paginated
 
   allow_access_tokens
+  allow_query :q, :kind, :page, only: :index
 
   before_action :set_creator, only: %i[ show edit update destroy ]
 
   def index
-    creators = Creator.alphabetically
+    creators = Creator.kept.alphabetically
     creators = creators.matching(params[:q]) if params[:q].present?
     creators = creators.where(kind: params[:kind]) if params[:kind].present?
 
     @creators = paginate(creators.includes(:names, :periods, :links, :editor, memberships: :member, affiliations: :group))
-    @works_counts = Credit.where(creator: @creators).group(:creator_id).distinct.count(:work_id)
+    @works_counts = Credit.where(creator: @creators, work: Work.kept).group(:creator_id).distinct.count(:work_id)
   end
 
   def show
@@ -53,21 +54,21 @@ class CreatorsController < ApplicationController
   end
 
   def destroy
-    @creator.destroy!
+    @creator.trash
 
     respond_to do |format|
-      format.html { redirect_to creators_path, notice: "表現者を削除しました" }
+      format.html { redirect_to creators_path, notice: "表現者をごみ箱に移しました" }
       format.json { head :no_content }
     end
   end
 
   private
     def set_creator
-      @creator = Creator.find(params[:id])
+      @creator = Creator.kept.includes(memberships: { member: :names }, affiliations: { group: :names }).find(params[:id])
     end
 
     def creator_params
-      params.expect(creator: [ :kind, :occupation, :note,
+      expect_strictly(:creator, [ :kind, :occupation, :note,
         names_attributes: [ [ :id, :name, :reading, :started_on, :ended_on, :note, :_destroy ] ],
         periods_attributes: [ [ :id, :started_on, :ended_on, :ending, :note, :_destroy ] ],
         memberships_attributes: [ [ :id, :member_id, :role, :started_on, :ended_on, :_destroy ] ],

@@ -3,6 +3,10 @@ Rails.application.routes.draw do
 
   resources :works
   resources :creators
+  resource :trash, only: :show
+  namespace :trash do
+    resources :creators, :works, only: %i[ update destroy ]
+  end
   resources :names, only: :index
 
   resource :first_run, only: %i[ show create ]
