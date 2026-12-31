@@ -23,6 +23,24 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_select ".chronicle__detail", "出演・水瀬 はな名義"
   end
 
+  test "group and member pages show the membership, under the name of the time" do
+    group = Creator.create!(kind: "group", names_attributes: [ { name: "夜行バス" } ],
+      memberships_attributes: [ { member_id: @creator.id, role: "ボーカル", started_on: "2011", ended_on: "2016" } ])
+
+    get creator_path(group)
+    assert_select ".facts__detail a", "水瀬 華子"
+    assert_select ".chronicle__event", "水瀬 はなが加入"
+    assert_select ".chronicle__event", "水瀬 華子が脱退"
+
+    get creator_path(@creator)
+    assert_select ".facts__detail a", "夜行バス"
+    assert_select ".chronicle__event", "「夜行バス」に加入"
+    assert_select ".chronicle__event", "「夜行バス」を脱退"
+
+    get edit_creator_path(group)
+    assert_response :success
+  end
+
   test "invalid forms come back with messages" do
     post works_path, params: { work: { title: "x", kind: "film", credits_attributes: { "0" => { creator_id: "", role: "主演" } } } }
     assert_response :unprocessable_entity

@@ -10,7 +10,7 @@ class CreatorsController < ApplicationController
     creators = creators.matching(params[:q]) if params[:q].present?
     creators = creators.where(kind: params[:kind]) if params[:kind].present?
 
-    @creators = paginate(creators.includes(:names, :periods, :links, :editor))
+    @creators = paginate(creators.includes(:names, :periods, :links, :editor, memberships: :member, affiliations: :group))
     @works_counts = Credit.where(creator: @creators).group(:creator_id).distinct.count(:work_id)
   end
 
@@ -70,6 +70,7 @@ class CreatorsController < ApplicationController
       params.expect(creator: [ :kind, :occupation, :note,
         names_attributes: [ [ :id, :name, :reading, :started_on, :ended_on, :note, :_destroy ] ],
         periods_attributes: [ [ :id, :started_on, :ended_on, :ending, :note, :_destroy ] ],
+        memberships_attributes: [ [ :id, :member_id, :role, :started_on, :ended_on, :_destroy ] ],
         links_attributes: [ [ :id, :url, :label, :_destroy ] ] ])
     end
 

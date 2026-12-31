@@ -1,4 +1,4 @@
-# 年表: the creator's works, renames and spells of activity on one timeline.
+# 年表: the creator's works, renames, spells of activity and memberships on one timeline.
 class Creator::Chronicle
   Entry = Data.define(:date, :type, :subject, :detail)
   Section = Data.define(:year, :entries, :active)
@@ -30,7 +30,7 @@ class Creator::Chronicle
     end
 
     def entries
-      @entries ||= work_entries + period_entries + name_entries
+      @entries ||= work_entries + period_entries + name_entries + member_entries + affiliation_entries
     end
 
     def work_entries
@@ -51,6 +51,25 @@ class Creator::Chronicle
     def name_entries
       creator.names.each_cons(2).filter_map do |previous, name|
         Entry.new(name.started_on, previous.ended_on ? :rename : :new_name, name, previous.name) if name.started_on
+      end
+    end
+
+    # Seen from the group. People who came or went together share an entry.
+    def member_entries
+      memberships = creator.memberships.includes(member: :names).to_a
+
+      grouped_entries(memberships, :started_on, :members_joined) + grouped_entries(memberships, :ended_on, :members_left)
+    end
+
+    def grouped_entries(memberships, date, type)
+      memberships.select(&date).group_by(&date).map { |on, together| Entry.new(on, type, together, nil) }
+    end
+
+    # Seen from the member.
+    def affiliation_entries
+      creator.affiliations.includes(group: :names).flat_map do |affiliation|
+        [ (Entry.new(affiliation.started_on, :joined, affiliation, nil) if affiliation.started_on),
+          (Entry.new(affiliation.ended_on, :left, affiliation, nil) if affiliation.ended_on) ].compact
       end
     end
 

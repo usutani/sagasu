@@ -30,6 +30,27 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
+  test "an agent records someone joining and leaving a group" do
+    member = create_actor
+    post creators_path, headers: bearer("write-token"), as: :json, params: { creator: {
+      kind: "group", names_attributes: [ { name: "夜行バス" } ], memberships_attributes: [ { member_id: member.id, started_on: "2011" } ] } }
+    assert_response :created
+    group = response.parsed_body
+
+    patch creator_path(group["id"]), headers: bearer("write-token"), as: :json, params: { creator: {
+      memberships_attributes: [ { id: group["memberships"][0]["id"], ended_on: "2016年3月" } ] } }
+    assert_equal [ member.id, "2011", "2016-03", "水瀬 華子" ],
+      response.parsed_body["memberships"][0].values_at("member_id", "started_on", "ended_on", "member_name")
+
+    get creators_path(q: "水瀬"), headers: bearer("read-token")
+    assert_equal "夜行バス", response.parsed_body["creators"][0]["affiliations"][0]["group_name"]
+
+    post creators_path, headers: bearer("write-token"), as: :json, params: { creator: {
+      kind: "group", names_attributes: [ { name: "a" } ], memberships_attributes: [ { member_id: 0 } ] } }
+    assert_response :unprocessable_entity
+    assert_equal [ "メンバーを候補から選んでください" ], response.parsed_body["errors"]
+  end
+
   test "reports errors as JSON" do
     post works_path, headers: bearer("write-token"), as: :json, params: { work: { title: "", released_on: "いつか" } }
     assert_response :unprocessable_entity

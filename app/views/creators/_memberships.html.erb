@@ -1,0 +1,11 @@
+<%# locals: (term:, memberships:, other:) %>
+<% if memberships.any? %>
+  <dt class="facts__term"><%= term %></dt>
+  <% memberships.each do |membership| %>
+    <dd class="facts__detail">
+      <%= link_to membership.public_send(other).name, membership.public_send(other) %>
+      <% if membership.role %><span class="facts__range"><%= membership.role %></span><% end %>
+      <% if membership.started_on || membership.ended_on %><span class="facts__range"><%= date_range(membership.started_on, membership.ended_on) %></span><% end %>
+    </dd>
+  <% end %>
+<% end %>

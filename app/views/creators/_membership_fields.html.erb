@@ -1,0 +1,19 @@
+<div class="field picker" data-controller="picker" data-picker-url-value="<%= names_path %>" data-action="keydown->picker#navigate focusout->picker#leave">
+  <label class="field__label" for="<%= fields.field_id(:query) %>">メンバー</label>
+  <input type="text" id="<%= fields.field_id(:query) %>" class="field__input" autocomplete="off" value="<%= fields.object.member&.name %>"
+    data-picker-target="query" data-action="input->picker#search compositionend->picker#search">
+  <%= fields.hidden_field :member_id, data: { picker_target: "creator" } %>
+  <div class="picker__results" data-picker-target="results" data-action="mousedown->picker#keepFocus" aria-live="polite" hidden></div>
+</div>
+<label class="field">
+  <span class="field__label">担当</span>
+  <%= fields.text_field :role, class: "field__input", placeholder: "ボーカル、座長など" %>
+</label>
+<label class="field">
+  <span class="field__label">加入</span>
+  <%= fields.text_field :started_on, class: "field__input", placeholder: "2010-04", autocomplete: "off" %>
+</label>
+<label class="field">
+  <span class="field__label">脱退</span>
+  <%= fields.text_field :ended_on, class: "field__input", placeholder: "2015-03", autocomplete: "off" %>
+</label>

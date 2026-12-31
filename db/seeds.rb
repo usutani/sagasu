@@ -16,9 +16,17 @@ writer = Creator.create!(kind: "person", occupation: "作家",
   names_attributes: [ { name: "遠野 律", reading: "とおの りつ" } ],
   periods_attributes: [ { started_on: "2005" } ])
 
+vocalist, guitarist, drummer = [ [ "三崎 灯", "みさき あかり", "歌手" ], [ "久我 透", "くが とおる", "ギタリスト" ], [ "東 弥生", "あずま やよい", "ドラマー" ] ].map do |name, reading, occupation|
+  Creator.create!(kind: "person", occupation: occupation, names_attributes: [ { name: name, reading: reading } ])
+end
+
 band = Creator.create!(kind: "group", occupation: "バンド",
   names_attributes: [ { name: "夜行バス", reading: "やこうばす" } ],
   periods_attributes: [ { started_on: "2011", ended_on: "2019-03-31", ending: "disbandment" } ],
+  memberships_attributes: [
+    { member: vocalist, role: "ボーカル", started_on: "2011" },
+    { member: guitarist, role: "ギター", started_on: "2011", ended_on: "2014-08" },
+    { member: drummer, role: "ドラム", started_on: "2012-05" } ],
   links_attributes: [ { url: "https://example.com/yakoubus", label: "公式サイト" } ])
 
 [

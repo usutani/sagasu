@@ -16,6 +16,8 @@
         legend: "名義", add_label: "名義を追加", hint: "改名したら、前の名義に使用終了を入れて新しい名義を追加します。使用終了のない名義が現在の名前になります。" %>
   <%= render "shared/rows", form: form, association: :periods, blank: Creator::Period.new, partial: "creators/period_fields",
         legend: "活動時期", add_label: "活動時期を追加", hint: "活動中なら終了は空欄に。復帰したら新しい活動時期を追加します。" %>
+  <%= render "shared/rows", form: form, association: :memberships, blank: Creator::Membership.new, partial: "creators/membership_fields", modifier: "rows--group-only",
+        legend: "メンバー", add_label: "メンバーを追加", hint: "先に登録した表現者から選びます。解散までいた人の脱退は空欄のままにします。再加入したら、同じ人をもう一度追加します。" %>
   <%= render "shared/rows", form: form, association: :links, blank: Link.new, partial: "shared/link_fields",
         legend: "リンク", add_label: "リンクを追加" %>
 

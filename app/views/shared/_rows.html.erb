@@ -1,5 +1,5 @@
 <%# A list of nested records that grows and shrinks. See nested_rows_controller.js. %>
-<fieldset class="rows" data-controller="nested-rows">
+<fieldset class="<%= class_names("rows", local_assigns[:modifier]) %>" data-controller="nested-rows">
   <legend class="rows__legend"><%= legend %></legend>
   <% if local_assigns[:hint] %><p class="rows__hint"><%= hint %></p><% end %>
 

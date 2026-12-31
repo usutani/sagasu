@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
   create_table "access_tokens", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -29,6 +29,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["singleton_guard"], name: "index_accounts_on_singleton_guard", unique: true
+  end
+
+  create_table "creator_memberships", force: :cascade do |t|
+    t.integer "group_id", null: false
+    t.integer "member_id", null: false
+    t.string "role"
+    t.string "started_on"
+    t.string "ended_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id"], name: "index_creator_memberships_on_group_id"
+    t.index ["member_id"], name: "index_creator_memberships_on_member_id"
   end
 
   create_table "creator_names", force: :cascade do |t|
@@ -127,6 +139,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
   end
 
   add_foreign_key "access_tokens", "users"
+  add_foreign_key "creator_memberships", "creators", column: "group_id"
+  add_foreign_key "creator_memberships", "creators", column: "member_id"
   add_foreign_key "creator_names", "creators"
   add_foreign_key "creator_periods", "creators"
   add_foreign_key "creators", "users", column: "editor_id"

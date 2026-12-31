@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Looks up creators by any of their names and fills in the ids of the one picked.
+// The name target is optional, for when only the creator matters.
 export default class extends Controller {
   static targets = [ "query", "creator", "name", "results" ]
   static values = { url: String }
@@ -10,7 +11,7 @@ export default class extends Controller {
   }
 
   search(event) {
-    this.creatorTarget.value = this.nameTarget.value = ""
+    this.#fill("", "")
     if (event.isComposing) return
 
     clearTimeout(this.timeout)
@@ -18,8 +19,7 @@ export default class extends Controller {
   }
 
   pick({ params: { creator, name, label } }) {
-    this.creatorTarget.value = creator
-    this.nameTarget.value = name
+    this.#fill(creator, name)
     this.queryTarget.value = label
     this.queryTarget.focus()
     this.#close()
@@ -63,6 +63,11 @@ export default class extends Controller {
       this.resultsTarget.innerHTML = html
       this.resultsTarget.hidden = false
     }
+  }
+
+  #fill(creator, name) {
+    this.creatorTarget.value = creator
+    if (this.hasNameTarget) this.nameTarget.value = name
   }
 
   #close() {

@@ -45,6 +45,7 @@ ja:
     attributes:
       creator:
         names: 名義
+        memberships: メンバー
         kind: 区分
         occupation: 肩書き
         note: メモ
@@ -58,6 +59,11 @@ ja:
         ended_on: 活動の終了
         ending: 終了の理由
       creator/period: *period
+      creator/memberships: &membership
+        member: メンバー
+        started_on: 加入の時期
+        ended_on: 脱退の時期
+      creator/membership: *membership
       creator/links: &link
         url: リンクのURL
       work:
@@ -84,6 +90,18 @@ ja:
         invalid_partial_date: は「2024」「2024-05」「2024-05-12」のいずれかの形で入力してください
         before_start: は開始より後にしてください
       models:
+        creator:
+          attributes:
+            memberships:
+              only_for_groups: は団体にだけ登録できます。区分を団体にするか、メンバーを外してください
+              taken: に同じ人と加入時期の組み合わせが重複しています
+        creator/memberships:
+          attributes: &member
+            member:
+              required: を候補から選んでください
+              same_as_group: に団体自身は選べません
+        creator/membership:
+          attributes: *member
         work:
           attributes:
             credits:

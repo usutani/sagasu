@@ -69,6 +69,11 @@
   font-weight: 700;
 }
 
+/* Rows already filled in stay visible, so that they can be removed. */
+.form:has([value="person"]:checked) .rows--group-only:not(:has(.rows__row)) {
+  display: none;
+}
+
 .rows__hint {
   margin-block-end: 0.5rem;
   color: var(--color-muted);

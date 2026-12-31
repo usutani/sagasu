@@ -53,6 +53,8 @@
 - `kind`: `person`（個人）、`group`（団体）
 - `names_attributes`: 名義。1 つ以上必要です。`ended_on` のない名義が現在の名前になります。改名は、前の名義に `ended_on` を入れ、新しい名義を追加して表します。
 - `periods_attributes`: 活動時期。`started_on` が必要です。活動中なら `ended_on` を省きます。復帰は新しい活動時期の追加で表します。
+- `memberships_attributes`: 団体のメンバー。`kind` が `group` のときだけ使えます。`{ "member_id": 2, "role": "ボーカル", "started_on": "2011", "ended_on": "2016-03" }` の形で、在籍中の人と解散までいた人は `ended_on` を省きます。再加入は行の追加で表します。先にメンバーを表現者として登録してください。
+- 応答の `memberships` はその団体のメンバー、`affiliations` はその表現者が所属する団体です。所属の登録や変更は、団体のほうを更新して行います。
 - `ending`（`ended_on` があるときだけ）: `hiatus`（活動休止）、`retirement`（引退）、`disbandment`（解散）、`death`（逝去）
 
 ## 作品
@@ -77,7 +79,7 @@
 
 ## 入れ子の更新
 
-`PATCH` では、変えたい項目だけを送ります。`names`、`periods`、`links`、`credits` の各行は次のように扱います。
+`PATCH` では、変えたい項目だけを送ります。`names`、`periods`、`memberships`、`links`、`credits` の各行は次のように扱います。
 
 - `id` を付けた行は更新、`id` のない行は**追加**です。既存の行を `id` なしで送ると重複します。
 - 外すには `{ "id": 3, "_destroy": true }` を送ります。
