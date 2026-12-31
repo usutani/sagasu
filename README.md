@@ -61,3 +61,7 @@ docker run -d -p 80:80 -p 443:443 \
 
 データは `/rails/storage` の SQLite ファイルにすべて入ります。このボリュームをバックアップしてください。
 閉じたネットワークで HTTP のまま使うときは、`TLS_DOMAIN` の代わりに `-e DISABLE_SSL=1` を渡します。
+
+## ライセンス
+
+[MIT License](LICENSE)
