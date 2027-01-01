@@ -26,6 +26,18 @@ module ApplicationHelper
     link_to label, path, class: class_names("site-header__link", "site-header__link--current": active), aria: { current: ("page" if active) }
   end
 
+  def qr_code(url, label:)
+    svg = RQRCode::QRCode.new(url, level: :l).as_svg(use_path: true, viewbox: true, standalone: true, offset: 44,
+      svg_attributes: { class: "qr-code__image", role: "img", "aria-label": label })
+
+    tag.div svg.sub(/\A<\?xml.*?\?>/, "").html_safe, class: "qr-code"
+  end
+
+  # "localhost" means another machine when opened there.
+  def local_url?
+    request.host.in?(%w[ localhost 127.0.0.1 ::1 [::1] ]) || request.host.end_with?(".localhost")
+  end
+
   def record_name(record)
     record.is_a?(Work) ? record.title : record.name
   end

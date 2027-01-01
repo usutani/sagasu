@@ -1,0 +1,14 @@
+/* Always dark on white, as not every camera reads it the other way round. */
+.qr-code {
+  inline-size: 15rem;
+  max-inline-size: 100%;
+  margin-block-end: 1rem;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+.qr-code__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}

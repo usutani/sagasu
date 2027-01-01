@@ -22,6 +22,9 @@ gem "rails-i18n"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 
+# Draws the QR code for signing in on another device [https://github.com/whomwah/rqrcode]
+gem "rqrcode"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

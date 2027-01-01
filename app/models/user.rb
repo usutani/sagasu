@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include Transferable
+
   ROLES = %w[ member admin ]
 
   has_secure_password

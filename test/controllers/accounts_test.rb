@@ -126,4 +126,59 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     assert_not users(:member).reload.admin?
   end
+
+  test "a QR code signs in on another device, once" do
+    url = transfer_url_for(:member)
+    other_device = open_session
+
+    other_device.get url
+    other_device.assert_response :success
+    other_device.assert_select "p", /メンバーさんとして/
+    other_device.get profile_path
+    other_device.assert_redirected_to new_session_path
+
+    other_device.patch url
+    other_device.follow_redirect! while other_device.response.redirect?
+    other_device.get profile_path
+    other_device.assert_response :success
+
+    another_device = open_session
+    [ :get, :patch ].each do |verb|
+      another_device.public_send verb, url
+      another_device.assert_redirected_to new_session_path
+    end
+    get profile_path
+    assert_response :success
+  end
+
+  test "a QR code stops working after ten minutes or a new password" do
+    url = transfer_url_for(:member)
+    travel 11.minutes do
+      open_session.tap { |device| device.patch url }.assert_redirected_to new_session_path
+    end
+
+    url = transfer_url_for(:member)
+    users(:member).update!(password: "new-password")
+    open_session.tap { |device| device.patch url }.assert_redirected_to new_session_path
+  end
+
+  test "a link opened twice at the same time works once" do
+    first, second = 2.times.map { User.find(users(:member).id) }
+    assert first.claim_transfer
+    assert_not second.claim_transfer
+  end
+
+  test "access tokens can't make a QR code" do
+    post session_transfers_path, headers: bearer("delete-token"), as: :json
+    assert_response :forbidden
+  end
+
+  private
+    def transfer_url_for(name)
+      sign_in_as name
+      post session_transfers_path
+      follow_redirect!
+      assert_select "svg.qr-code__image"
+      css_select("input[value*='transfers']").first["value"]
+    end
 end

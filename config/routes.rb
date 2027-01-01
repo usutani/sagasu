@@ -14,7 +14,9 @@ Rails.application.routes.draw do
   resources :names, only: :index
 
   resource :first_run, only: %i[ show create ]
-  resource :session, only: %i[ new create destroy ]
+  resource :session, only: %i[ new create destroy ] do
+    resources :transfers, only: %i[ create show update ], param: :token, module: :sessions
+  end
   resource :profile, only: %i[ show update ]
   resources :access_tokens, only: %i[ create destroy ]
 

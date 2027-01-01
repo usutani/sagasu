@@ -14,6 +14,24 @@
   <div class="form__actions"><%= form.submit "更新する", class: "button button--primary" %></div>
 <% end %>
 
+<section class="record__section" id="transfer">
+  <h2 class="record__heading">別の端末でログイン</h2>
+
+  <% if url = flash[:transfer_url] %>
+    <div class="panel panel--accent">
+      <p>ログインする端末のカメラで読み取ってください。10分以内に1回だけ使えます。</p>
+      <% if local_url? %>
+        <p>今は「<%= request.host %>」で開いているため、ほかの端末からは開けません。このパソコンの IP アドレスで開き直してから表示してください。</p>
+      <% end %>
+      <%= qr_code url, label: "ログイン用のQRコード" %>
+      <%= render "shared/copyable", label: "このリンクを開いた人は、あなたとしてログインできます。人に見せないでください", value: url %>
+    </div>
+  <% else %>
+    <p>QRコードを読み取ると、パスワードを入力せずにログインできます。</p>
+    <%= button_to "QRコードを表示", session_transfers_path, class: "button" %>
+  <% end %>
+</section>
+
 <section class="record__section">
   <h2 class="record__heading">AIエージェント用アクセストークン</h2>
   <p>エージェントにトークンと<%= link_to "API の説明書", "/api.md", target: "_blank" %>の URL を渡すと、作品と表現者を操作できます。</p>

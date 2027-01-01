@@ -1,0 +1,6 @@
+<% page_title "ログイン" %>
+<section class="gate">
+  <h1 class="gate__brand">sagasu</h1>
+  <p class="gate__lead">この端末で、<%= @user.name %>さんとしてログインします。</p>
+  <%= button_to "ログイン", session_transfer_path(params[:token]), method: :patch, class: "button button--primary" %>
+</section>
