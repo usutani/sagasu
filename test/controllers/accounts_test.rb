@@ -92,4 +92,38 @@ class AccountsTest < ActionDispatch::IntegrationTest
     get profile_path
     assert_select "input[value^='sagasu_']", 0
   end
+
+  test "admins change the role of others, but not their own" do
+    admin, member = users(:admin), users(:member)
+    sign_in_as :admin
+
+    get users_path
+    assert_select "form[action=?]", user_role_path(member)
+    assert_select "form[action=?]", user_role_path(admin), count: 0
+
+    patch user_role_path(member), params: { role: "admin" }
+    assert_redirected_to users_path
+    assert member.reload.admin?
+
+    patch user_role_path(member), params: { role: "member" }
+    assert_not member.reload.admin?
+
+    patch user_role_path(member), params: { role: "owner" }
+    assert_response :bad_request
+    patch user_role_path(admin), params: { role: "member" }
+    assert_response :not_found
+    assert admin.reload.admin?
+  end
+
+  test "neither members nor tokens change roles" do
+    patch user_role_path(users(:member)), headers: bearer("delete-token"), params: { role: "admin" }, as: :json
+    assert_response :forbidden
+
+    sign_in_as :member
+    get users_path
+    assert_select "form[action$='/role']", count: 0
+    patch user_role_path(users(:member)), params: { role: "admin" }
+    assert_response :forbidden
+    assert_not users(:member).reload.admin?
+  end
 end

@@ -20,6 +20,7 @@ Rails.application.routes.draw do
 
   resources :users, only: %i[ index destroy ] do
     resource :password_reset, only: :create, module: :users
+    resource :role, only: :update, module: :users
   end
   resource :join_code, only: :update
   get "join/:join_code", to: "users#new", as: :join

@@ -13,6 +13,11 @@
       <span class="table-list__main"><%= user.name %></span>
       <span class="table-list__detail"><%= t(user.role, scope: "user.roles") %></span>
       <% if Current.user.admin? && user != Current.user %>
+        <% if user.admin? %>
+          <%= button_to "メンバーにする", user_role_path(user), method: :patch, params: { role: "member" }, class: "button button--quiet", form: { data: { turbo_confirm: "#{user.name}さんは、ユーザーの管理とごみ箱からの完全な削除ができなくなります。" } } %>
+        <% else %>
+          <%= button_to "管理者にする", user_role_path(user), method: :patch, params: { role: "admin" }, class: "button button--quiet", form: { data: { turbo_confirm: "#{user.name}さんは、ほかのユーザーの削除や権限の変更、ごみ箱からの完全な削除ができるようになります。" } } %>
+        <% end %>
         <%= button_to "再設定リンクを発行", user_password_reset_path(user), class: "button button--quiet" %>
         <%= button_to "削除", user, method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "#{user.name}さんを削除します。登録した作品と表現者は残ります。" } } %>
       <% end %>
