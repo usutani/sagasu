@@ -111,9 +111,13 @@ sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
 Ruby on Rails 8.1、SQLite、ERB、Hotwire、importmap。Node.js は使いません。
 スタイルシートは BEM で、`app/assets/stylesheets` にブロックごと（小さなものはまとめて）置いています。
 
+スタイル、脆弱性、テストをまとめて確認します。
+
 ```sh
-bin/ci   # スタイル、脆弱性、テストをまとめて確認
+bin/ci
 ```
+
+ブラウザを動かすテスト（`bin/rails test:system`）には Chrome か Chromium が必要です。見つからなければ、初回に自動で取得されます。
 
 ## 動かし続ける
 
