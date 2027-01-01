@@ -52,4 +52,26 @@ class WorkTest < ActiveSupport::TestCase
     assert_empty Work.kept.search("水瀬 冬")
     assert_nothing_raised { Work.search(Array.new(3000) { |i| "語#{i}" }.join(" ")).to_a }
   end
+
+  test "orders works of the same date by when they were registered, and unknown dates last either way" do
+    first, second, undated, older = [ "2024", "2024", nil, "2020" ].map { |date| create_work("作品", date) }
+    assert_equal [ second, first, older, undated ], Work.newest_first.to_a
+    assert_equal [ older, first, second, undated ], Work.oldest_first.to_a
+  end
+
+  test "a year is taken literally and from the start" do
+    create_work("冬の客", "2024-12")
+    [ "%", "_024", "12" ].each { |year| assert_empty Work.released_in(year), year }
+  end
+
+  test "can still be edited while someone credited is in the trash" do
+    work = create_work("冬の客", "2016", creator = create_actor)
+    creator.trash
+    assert work.reload.update(credits_attributes: [ { id: work.credits.first.id, role: "主演" } ])
+  end
+
+  test "rejects unknown types, and links go by their label or else their host" do
+    assert_not Work.new(title: "a", releases_attributes: [ { released_on: "2024", release_type: "x" } ]).valid?
+    assert_equal [ "公式", "example.com" ], [ "公式", "" ].map { |label| Link.new(url: "https://example.com/a", label: label).title }
+  end
 end

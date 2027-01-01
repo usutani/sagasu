@@ -128,4 +128,63 @@ class ApiTest < ActionDispatch::IntegrationTest
     get works_path(page: 2), headers: bearer("read-token")
     assert_equal [ 1, nil ], [ response.parsed_body["works"].size, response.parsed_body["next_page"] ]
   end
+
+  test "lists narrow down by kind and year, in either order" do
+    { "a" => [ "film", "2010" ], "b" => [ "book", "2010" ], "c" => [ "film", "2012" ] }.each do |title, (kind, date)|
+      Work.create!(title: title, kind: kind, releases_attributes: [ { released_on: date } ])
+    end
+    { { kind: "film" } => %w[ c a ], { year: "2010" } => %w[ b a ], { order: "oldest" } => %w[ a b c ] }.each do |query, titles|
+      get works_path(query), headers: bearer("read-token")
+      assert_equal titles, response.parsed_body["works"].pluck("title"), query.inspect
+    end
+
+    create_actor
+    Creator.create!(kind: "group", names_attributes: [ { name: "夜行バス" } ])
+    get creators_path(kind: "group"), headers: bearer("read-token")
+    assert_equal [ "夜行バス" ], response.parsed_body["creators"].pluck("name")
+  end
+
+  test "a creator comes with everything known, each work counted once" do
+    creator = create_actor
+    creator.links.create!(url: "https://example.com/", label: "公式")
+    work = create_work("冬の客", "2016", creator, Creator.create!(names_attributes: [ { name: "遠野 律" } ]))
+    work.credits.create!(creator: creator, role: "監督")
+    work.credits.second.update!(role: "音楽")
+    work.links.create!(url: "https://example.org/")
+
+    get creator_path(creator), headers: bearer("read-token")
+    body = response.parsed_body
+    assert_equal [ [ "https://example.com/", "公式" ] ], body["links"].map { |link| link.values_at("url", "label") }
+    assert_equal [ [ "2008-04", "2017-12", "hiatus" ], [ "2021-06", nil, nil ] ], body["periods"].map { |period| period.values_at("started_on", "ended_on", "ending") }
+    assert_equal [ [ "冬の客", [ "出演", "監督" ] ] ], body["works"].map { |found| found.values_at("title", "roles") }
+
+    get creators_path(q: "水瀬"), headers: bearer("read-token")
+    assert_equal [ 1 ], response.parsed_body["creators"].pluck("works_count")
+    get work_path(work), headers: bearer("read-token")
+    assert_equal [ "https://example.org/" ], response.parsed_body["links"].pluck("url")
+  end
+
+  test "answers with what was saved, in order" do
+    post works_path, headers: bearer("write-token"), as: :json, params: { work: { title: "a", releases_attributes: [ { released_on: "2012" }, { released_on: "2010" } ] } }
+    assert_equal %w[ 2010 2012 ], response.parsed_body["releases"].pluck("released_on")
+    patch work_path(response.parsed_body["id"]), headers: bearer("write-token"), as: :json, params: { work: { releases_attributes: [ { released_on: "2008" } ] } }
+    assert_equal %w[ 2008 2010 2012 ], response.parsed_body["releases"].pluck("released_on")
+
+    post creators_path, headers: bearer("write-token"), as: :json, params: { creator: { names_attributes: [ { name: "後", started_on: "2012" }, { name: "先", started_on: "2010" } ] } }
+    patch creator_path(response.parsed_body["id"]), headers: bearer("write-token"), as: :json, params: { creator: { names_attributes: [ { name: "最初", started_on: "2008" } ] } }
+    assert_equal %w[ 最初 先 後 ], response.parsed_body["names"].pluck("name")
+  end
+
+  test "rejects rows that aren't objects" do
+    assert_no_difference -> { Work.count } do
+      post works_path, headers: bearer("write-token"), as: :json, params: { work: { title: "a", releases_attributes: [ { released_on: "2024" }, "2025" ] } }
+    end
+    assert_response :bad_request
+  end
+
+  test "a full last page has no next one" do
+    50.times { |i| Work.create!(title: "作品#{i}") }
+    get works_path, headers: bearer("read-token")
+    assert_equal [ 50, nil ], [ response.parsed_body["works"].size, response.parsed_body["next_page"] ]
+  end
 end

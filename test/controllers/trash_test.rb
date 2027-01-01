@@ -75,4 +75,35 @@ class TrashTest < ActionDispatch::IntegrationTest
     assert_not Work.new(title: "a", credits_attributes: [ { creator_id: @creator.id } ]).valid?
     assert_not @group.reload.update(memberships_attributes: [ { member_id: @creator.id, started_on: "2020" } ])
   end
+
+  test "the API leaves out what is in the trash, on either side" do
+    get creator_path(@creator), headers: bearer("read-token")
+    assert_equal [ [ "夜行バス" ], [ "海辺の教室" ] ], [ response.parsed_body["affiliations"].pluck("group_name"), response.parsed_body["works"].pluck("title") ]
+
+    @group.trash
+    @work.trash
+    get creator_path(@creator), headers: bearer("read-token")
+    assert_equal [ [], [] ], response.parsed_body.values_at("affiliations", "works")
+    get creator_path(@creator)
+    assert_select ".facts__detail a", { text: "夜行バス", count: 0 }
+
+    [ @group, @work ].each(&:restore)
+    @creator.trash
+    get creator_path(@group), headers: bearer("read-token")
+    assert_empty response.parsed_body["memberships"]
+    get work_path(@work), headers: bearer("read-token")
+    assert_empty response.parsed_body["credits"]
+  end
+
+  test "the latest comes first, and only admins see how to delete for good" do
+    @work.trash
+    travel(1.minute) { @creator.trash }
+    get trash_path
+    assert_equal [ "水瀬 華子", "海辺の教室" ], css_select(".table-list__main").map { |name| name.text.strip }
+    assert_select ".button--danger", 0
+
+    sign_in_as :admin
+    get trash_path
+    assert_select ".button--danger", 2
+  end
 end

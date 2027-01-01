@@ -75,4 +75,37 @@ class CreatorTest < ActiveSupport::TestCase
     @creator.reload.destroy!
     assert_empty work.reload.credits
   end
+
+  test "periods need a start, and a known ending needs its date" do
+    [ { ended_on: "2020" }, { started_on: "2010", ending: "hiatus" }, { started_on: "2010", ended_on: "2020", ending: "x" } ].each do |period|
+      assert_not Creator.new(names_attributes: [ { name: "a" } ], periods_attributes: [ period ]).valid?, period.inspect
+    end
+  end
+
+  test "lists by reading, or by name without one" do
+    [ [ "亜", "わ" ], [ "和", "あ" ], [ "い", nil ] ].each { |name, reading| Creator.create!(names_attributes: [ { name: name, reading: reading } ]) }
+    assert_equal [ "和", "い", "亜" ], Creator.alphabetically.where.not(id: @creator.id).pluck(:name)
+  end
+
+  test "names come in the order they were taken up, undated first" do
+    creator = Creator.create!(names_attributes: [ { name: "後", started_on: "2010" }, { name: "先", started_on: "2001" }, { name: "不明" } ])
+    assert_equal [ "不明", "先", "後" ], creator.reload.names.map(&:name)
+  end
+
+  test "trashing and restoring work on data that has become invalid" do
+    @creator.update_columns(kind: "x")
+    @creator.trash
+    assert @creator.reload.trashed?
+    @creator.restore
+    assert_not @creator.reload.trashed?
+  end
+
+  test "remembers the last editor and whether it was through a token" do
+    Current.set(session: nil, access_token: access_tokens(:writer)) { @creator.update!(note: "a") }
+    assert_equal [ users(:member), "Claude" ], [ @creator.editor, @creator.edited_via ]
+    @creator.update!(note: "b")
+    assert_equal [ users(:member), "Claude" ], [ @creator.editor, @creator.edited_via ]
+    Current.set(session: users(:admin).sessions.create!) { @creator.update!(note: "c") }
+    assert_equal [ users(:admin), nil ], [ @creator.editor, @creator.edited_via ]
+  end
 end

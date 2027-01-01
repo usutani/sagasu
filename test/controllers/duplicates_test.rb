@@ -77,4 +77,12 @@ class DuplicatesTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     assert_not other.reload.trashed?
   end
+
+  test "allow_similar given as text means what it says" do
+    sign_in_as :member
+    assert_no_difference -> { Creator.count } do
+      post creators_path, params: { creator: { names_attributes: { "0" => { name: "水瀬　華子" } } }, allow_similar: "0" }
+    end
+    assert_response :unprocessable_entity
+  end
 end

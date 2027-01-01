@@ -45,6 +45,13 @@ class Creator::MembershipTest < ActiveSupport::TestCase
     assert_empty @member.reload.affiliations
   end
 
+  test "can still be edited while the member is in the trash" do
+    join started_on: "2011"
+    @member.trash
+    membership = @group.reload.memberships.first
+    assert @group.update(memberships_attributes: [ { id: membership.id, ended_on: "2014" } ])
+  end
+
   private
     def join(attributes)
       @group.reload.update!(memberships_attributes: [ { member_id: @member.id, **attributes } ])

@@ -221,6 +221,37 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "email addresses are checked, unique and not case-sensitive" do
+    assert_not User.new(name: "a", password: "password", email_address: "a").valid?
+    assert_not User.new(name: "a", password: "password", email_address: " MEMBER@example.com ").valid?
+    post session_path, params: { email_address: " Member@Example.com ", password: "password" }
+    assert_redirected_to root_path
+  end
+
+  test "a new invitation replaces the old one" do
+    sign_in_as :admin
+    patch join_code_path
+    assert_redirected_to users_path
+    delete session_path
+    get join_path("joincode")
+    assert_response :not_found
+    get join_path(Account.first.join_code)
+    assert_response :success
+  end
+
+  test "signing in before the first run leads there" do
+    [ Session, AccessToken, User, Account ].each(&:delete_all)
+    get new_session_path
+    assert_redirected_to first_run_path
+  end
+
+  test "deleting a user keeps the creators they registered" do
+    creator = Creator.create!(names_attributes: [ { name: "a" } ], editor: users(:member))
+    sign_in_as :admin
+    delete user_path(users(:member))
+    assert_nil creator.reload.editor
+  end
+
   private
     def transfer_url_for(name)
       sign_in_as name
