@@ -171,6 +171,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal %w[ 2008 2010 2012 ], response.parsed_body["releases"].pluck("released_on")
 
     post creators_path, headers: bearer("write-token"), as: :json, params: { creator: { names_attributes: [ { name: "後", started_on: "2012" }, { name: "先", started_on: "2010" } ] } }
+    assert_equal %w[ 先 後 ], response.parsed_body["names"].pluck("name")
     patch creator_path(response.parsed_body["id"]), headers: bearer("write-token"), as: :json, params: { creator: { names_attributes: [ { name: "最初", started_on: "2008" } ] } }
     assert_equal %w[ 最初 先 後 ], response.parsed_body["names"].pluck("name")
   end

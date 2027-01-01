@@ -34,7 +34,7 @@ class CreatorsController < ApplicationController
     elsif @creator.save
       respond_to do |format|
         format.html { redirect_to @creator, notice: "表現者を登録しました" }
-        format.json { render :show, status: :created, location: @creator }
+        format.json { @creator.reload; render :show, status: :created, location: @creator }
       end
     else
       render_invalid :new
