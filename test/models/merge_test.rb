@@ -92,16 +92,41 @@ class MergeTest < ActiveSupport::TestCase
     assert_equal [ [ @kept.id, "出演" ], [ @kept.id, "監督" ] ], work.credits.reload.pluck(:creator_id, :role)
   end
 
+  test "a repeated credit passes on the name it was under" do
+    duplicate = Creator.create!(names_attributes: [ { name: "HANAKO" } ])
+    work = create_work("冬の客", "2016", @kept)
+    work.credits.create!(creator: duplicate, name: duplicate.names.first, role: "出演")
+
+    @kept.absorb duplicate.reload
+    assert_equal "HANAKO", work.credits.reload.sole.credited_name.name
+
+    another = Creator.create!(names_attributes: [ { name: "MINASE" } ])
+    work.credits.create!(creator: another, name: another.names.first)
+    @kept.absorb another.reload
+    assert_equal "HANAKO", work.credits.reload.sole.credited_name.name
+  end
+
   test "groups absorb members, and rejoining stays separate" do
     group, duplicate = 2.times.map { Creator.create!(kind: "group", names_attributes: [ { name: "夜行バス" } ]) }
     other = Creator.create!(names_attributes: [ { name: "遠野 律" } ])
     group.memberships.create!(member: @kept, started_on: "2011")
-    duplicate.memberships.create!(member: @kept, started_on: "2011")
+    duplicate.memberships.create!(member: @kept, started_on: "2011", ended_on: "2016", role: "ボーカル")
     duplicate.memberships.create!(member: @kept, started_on: "2020")
     duplicate.memberships.create!(member: other, started_on: "2012")
 
     group.absorb duplicate.reload
-    assert_equal [ [ @kept.id, "2011" ], [ other.id, "2012" ], [ @kept.id, "2020" ] ], group.memberships.reload.pluck(:member_id, :started_on)
+    assert_equal [ [ @kept.id, "2011", "2016", "ボーカル" ], [ other.id, "2012", nil, nil ], [ @kept.id, "2020", nil, nil ] ],
+      group.memberships.reload.map { |membership| [ membership.member_id, membership.started_on, membership.ended_on, membership.role ] }
+  end
+
+  test "what a membership already says wins" do
+    group = Creator.create!(kind: "group", names_attributes: [ { name: "夜行バス" } ])
+    duplicate = Creator.create!(names_attributes: [ { name: "水瀬華子" } ])
+    group.memberships.create!(member: @kept, started_on: "2011", ended_on: "2015", role: "ギター")
+    group.memberships.create!(member: duplicate, started_on: "2011", ended_on: "2016", role: "ボーカル")
+
+    @kept.absorb duplicate.reload
+    assert_equal [ [ @kept.id, "2015", "ギター" ] ], group.memberships.reload.pluck(:member_id, :ended_on, :role)
   end
 
   test "a group that was a member of its duplicate doesn't end up in itself" do
@@ -129,6 +154,18 @@ class MergeTest < ActiveSupport::TestCase
 
     kept.absorb Work.create!(title: "b", reading: "べつのよみ")
     assert_equal "とうだいもりのてがみ", kept.reload.reading
+  end
+
+  test "a repeated credit of a work passes on the name it was under" do
+    kept, duplicate = 2.times.map { create_work("冬の客", "2016", @kept) }
+    duplicate.credits.sole.update!(name: @kept.names.first)
+    kept.absorb duplicate.reload
+    assert_equal @kept.names.first, kept.credits.reload.sole.name
+
+    another = create_work("冬の客", "2016", @kept)
+    another.credits.sole.update!(name: @kept.names.last)
+    kept.absorb another.reload
+    assert_equal @kept.names.first, kept.credits.reload.sole.name
   end
 
   test "nothing changes if merging fails halfway" do

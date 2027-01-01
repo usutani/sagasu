@@ -109,7 +109,9 @@ class Work < ApplicationRecord
     def take_credit(credit)
       same_creator = credits.where(creator_id: credit.creator_id)
 
-      unless same_creator.exists?(role: credit.role) || (credit.role.nil? && same_creator.exists?)
+      if own = same_creator.find_by(role: credit.role) || (same_creator.first if credit.role.nil?)
+        own.update!(name_id: own.name_id || credit.name_id)
+      else
         credits.build(credit.slice(:creator_id, :name_id, :role)).save!(validate: false)
       end
     end

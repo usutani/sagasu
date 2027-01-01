@@ -112,9 +112,10 @@ class Creator < ApplicationRecord
     end
 
     def take_credit(credit, name_id)
-      same_work = Credit.where(creator_id: id, work_id: credit.work_id)
+      same_work = Credit.where(creator_id: id, work_id: credit.work_id).order(:id)
 
-      if same_work.exists?(role: credit.role) || (credit.role.nil? && same_work.exists?)
+      if own = same_work.find_by(role: credit.role) || (same_work.first if credit.role.nil?)
+        own.update!(name_id: own.name_id || name_id)
         credit.destroy!
       else
         credit.update!(creator_id: id, name_id: name_id)
@@ -122,9 +123,10 @@ class Creator < ApplicationRecord
     end
 
     def take_membership(own, membership, counterpart, change)
-      with_itself = membership[counterpart] == id
-
-      if with_itself || own.exists?(counterpart => membership[counterpart], started_on: membership.started_on)
+      if membership[counterpart] == id
+        membership.destroy!
+      elsif same = own.find_by(counterpart => membership[counterpart], started_on: membership.started_on)
+        same.update!(ended_on: same.ended_on || membership.ended_on, role: same.role || membership.role)
         membership.destroy!
       else
         membership.update!(change)
