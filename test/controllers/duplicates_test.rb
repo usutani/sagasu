@@ -53,6 +53,13 @@ class DuplicatesTest < ActionDispatch::IntegrationTest
       assert_redirected_to new_creator_merge_path(@creator)
     end
 
+    other.trash
+    post creator_merge_path(@creator), params: { other_id: other.id }
+    assert_redirected_to new_creator_merge_path(@creator)
+    post creator_merge_path(other), params: { other_id: @creator.id }
+    assert_response :not_found
+    other.restore
+
     post creator_merge_path(@creator), params: { other_id: other.id }
     assert_redirected_to creator_path(@creator)
     assert other.reload.trashed?

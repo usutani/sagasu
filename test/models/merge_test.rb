@@ -63,4 +63,80 @@ class MergeTest < ActiveSupport::TestCase
     assert_equal 2, duplicate.reload.credits.size
     assert duplicate.trashed?
   end
+
+  test "what a creator already says wins, and only the blanks are filled in" do
+    kept = Creator.create!(note: "元のメモ", names_attributes: [ { name: "遠野 律", reading: "とおの りつ", note: "本名" }, { name: "RITSU", ended_on: "2009" }, { name: "りつ" } ],
+      links_attributes: [ { url: "https://example.com/", label: "公式" } ])
+    duplicate = Creator.create!(occupation: "作家", note: "別のメモ",
+      names_attributes: [ { name: "遠野律", reading: "えんの りつ", note: "筆名", started_on: "2010" }, { name: "RITSU", started_on: "2001", ended_on: "2005", reading: "リツ" }, { name: "りつ", started_on: "1999", ended_on: "2000" } ],
+      links_attributes: [ { url: "https://example.com/", label: "別の名前" }, { url: "https://example.org/", label: "ブログ" }, { url: "https://example.org/", label: "重複" } ])
+
+    kept.absorb duplicate
+    kept.reload
+
+    assert_equal [ [ "RITSU", "りつ", nil, nil, "2009" ], [ "りつ", nil, nil, "1999", "2000" ], [ "遠野 律", "とおの りつ", "本名", "2010", nil ] ],
+      kept.names.map { |name| [ name.name, name.reading, name.note, name.started_on, name.ended_on ] }.sort_by(&:first)
+    assert_equal [ "作家", "元のメモ\n\n別のメモ" ], [ kept.occupation, kept.note ]
+    assert_equal [ [ "https://example.com/", "公式" ], [ "https://example.org/", "ブログ" ] ], kept.links.order(:id).pluck(:url, :label)
+
+    kept.absorb Creator.create!(occupation: "歌手", note: "元のメモ\n\n別のメモ", names_attributes: [ { name: "a" } ])
+    assert_equal [ "作家", "元のメモ\n\n別のメモ" ], [ kept.reload.occupation, kept.note ]
+  end
+
+  test "credits keep their roles and aren't repeated" do
+    duplicate = Creator.create!(names_attributes: [ { name: "水瀬華子" } ])
+    work = create_work("冬の客", "2016", @kept)
+    [ "出演", "監督", nil ].each { |role| work.credits.create!(creator: duplicate, role: role) }
+
+    @kept.absorb duplicate.reload
+    assert_equal [ [ @kept.id, "出演" ], [ @kept.id, "監督" ] ], work.credits.reload.pluck(:creator_id, :role)
+  end
+
+  test "groups absorb members, and rejoining stays separate" do
+    group, duplicate = 2.times.map { Creator.create!(kind: "group", names_attributes: [ { name: "夜行バス" } ]) }
+    other = Creator.create!(names_attributes: [ { name: "遠野 律" } ])
+    group.memberships.create!(member: @kept, started_on: "2011")
+    duplicate.memberships.create!(member: @kept, started_on: "2011")
+    duplicate.memberships.create!(member: @kept, started_on: "2020")
+    duplicate.memberships.create!(member: other, started_on: "2012")
+
+    group.absorb duplicate.reload
+    assert_equal [ [ @kept.id, "2011" ], [ other.id, "2012" ], [ @kept.id, "2020" ] ], group.memberships.reload.pluck(:member_id, :started_on)
+  end
+
+  test "a group that was a member of its duplicate doesn't end up in itself" do
+    group, duplicate = 2.times.map { Creator.create!(kind: "group", names_attributes: [ { name: "夜行バス" } ]) }
+    duplicate.memberships.create!(member: group)
+    group.absorb duplicate.reload
+    assert_empty group.reload.memberships
+    assert_empty group.affiliations
+  end
+
+  test "a work tells editions apart and fills in the blanks" do
+    kept = Work.create!(title: "灯台守の手紙", kind: "book", releases_attributes: [ { released_on: "2010" }, { released_on: "2012", release_type: "announced" } ])
+    duplicate = Work.create!(title: "灯台守の手紙", kind: "book", reading: "とうだいもりのてがみ", releases_attributes: [
+      { released_on: "2010", release_type: "released" }, { released_on: "2010", label: "文庫版" }, { released_on: "2012", release_type: "released" } ])
+    name = @kept.names.first
+    duplicate.credits.create!(creator: @kept, name: name, role: "著者")
+    duplicate.credits.create!(creator: @kept)
+
+    kept.absorb duplicate.reload
+    kept.reload
+    assert_equal [ [ "2010", "released", nil ], [ "2010", nil, "文庫版" ], [ "2012", "announced", nil ], [ "2012", "released", nil ] ],
+      kept.releases.map { |release| [ release.released_on, release.release_type, release.label ] }
+    assert_equal "とうだいもりのてがみ", kept.reading
+    assert_equal [ [ name.id, "著者" ] ], kept.credits.pluck(:name_id, :role)
+
+    kept.absorb Work.create!(title: "b", reading: "べつのよみ")
+    assert_equal "とうだいもりのてがみ", kept.reload.reading
+  end
+
+  test "nothing changes if merging fails halfway" do
+    duplicate = Creator.create!(names_attributes: [ { name: "HANAKO" } ])
+    def duplicate.trash = raise("失敗")
+
+    assert_no_difference -> { Creator::Name.count } do
+      assert_raises(RuntimeError) { @kept.absorb duplicate }
+    end
+  end
 end

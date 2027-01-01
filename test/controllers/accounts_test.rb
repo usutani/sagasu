@@ -83,12 +83,60 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert users(:member).authenticate("password")
   end
 
+  test "signing in leaves a cookie that scripts and other sites can't use, and signing out ends it for good" do
+    sign_in_as :member
+    cookie = Array(response.headers["Set-Cookie"]).flat_map(&:lines).grep(/\Asession_id=/).sole
+    assert_match(/httponly/i, cookie)
+    assert_match(/samesite=lax/i, cookie)
+
+    stolen = cookies[:session_id]
+    delete session_path
+    cookies[:session_id] = stolen
+    get profile_path
+    assert_redirected_to new_session_path
+  end
+
+  test "joining without the invitation or with a short password fails" do
+    assert_no_difference -> { User.count } do
+      post join_path("wrong"), params: { user: { name: "新人", email_address: "new@example.com", password: "password" } }
+      assert_response :not_found
+      post join_path("joincode"), params: { user: { name: "新人", email_address: "new@example.com", password: "1234567" } }
+      assert_response :unprocessable_entity
+    end
+  end
+
+  test "a new password signs out everywhere else" do
+    other_device = open_session
+    other_device.post session_path, params: { email_address: "member@example.com", password: "password" }
+    sign_in_as :member
+
+    patch profile_path, params: { current_password: "password", user: { password: "new-password" } }
+    get profile_path
+    assert_response :success
+    other_device.get profile_path
+    other_device.assert_redirected_to new_session_path
+
+    open_session.patch password_reset_path(users(:member).reload.password_reset_token), params: { user: { password: "newer-password" } }
+    get profile_path
+    assert_redirected_to new_session_path
+  end
+
+  test "admins can't delete themselves, nor anyone another's access token" do
+    sign_in_as :admin
+    delete user_path(users(:admin))
+    assert_response :not_found
+    delete access_token_path(access_tokens(:writer))
+    assert_response :not_found
+    assert AccessToken.exists?(access_tokens(:writer).id)
+  end
+
   test "a new access token is shown once" do
     sign_in_as :member
     post access_tokens_path, params: { access_token: { name: "Agent", permission: "write" } }
     follow_redirect!
     token = css_select("input[value^='sagasu_']").first["value"]
     assert_equal "Agent", AccessToken.authenticate(token).name
+    assert AccessToken.find_by(name: "Agent").last_used_at
     get profile_path
     assert_select "input[value^='sagasu_']", 0
   end

@@ -30,6 +30,21 @@ class CreatorTest < ActiveSupport::TestCase
     assert_not @creator.update(periods_attributes: [ { started_on: "2022", ended_on: "2021" } ])
   end
 
+  test "periods may end in the year they start, or have an unknown start" do
+    assert @creator.reload.names.build(name: "a", started_on: "2022", ended_on: "2022-05").valid?
+    assert @creator.names.build(name: "a", ended_on: "2022").valid?
+  end
+
+  test "goes by the name given up last when none is in use" do
+    creator = Creator.create!(names_attributes: [ { name: "長く使った名義", started_on: "2001", ended_on: "2020" }, { name: "短く使った名義", started_on: "2010", ended_on: "2012" } ])
+    assert_equal "長く使った名義", creator.name
+  end
+
+  test "the name adopted last wins where several were in use" do
+    creator = Creator.create!(names_attributes: [ { name: "本名", started_on: "2001" }, { name: "筆名", started_on: "2010" } ])
+    assert_equal [ "本名", "筆名" ], [ creator.name_on("2005").name, creator.name_on("2015").name ]
+  end
+
   test "credits show the name of the time unless one is recorded" do
     before = create_work("前", "2010", @creator)
     after = create_work("後", "2016-01", @creator)

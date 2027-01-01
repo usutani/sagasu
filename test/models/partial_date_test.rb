@@ -23,4 +23,11 @@ class PartialDateTest < ActiveSupport::TestCase
     assert PartialDate.cover?("2008-04", "2015-03", "2015")
     assert_not PartialDate.cover?("2008-04", "2015-03", "2015-04")
   end
+
+  test "covers from the first day to the last, and without end if open" do
+    assert PartialDate.cover?("2008-04", "2015-03", "2008-04")
+    assert PartialDate.cover?("2008-04", "2015-03", "2015-03")
+    assert_not PartialDate.cover?("2008-04", nil, "2008-03")
+    assert PartialDate.cover?(nil, nil, "2024")
+  end
 end
