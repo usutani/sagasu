@@ -16,6 +16,8 @@ class CreatorTest < ActiveSupport::TestCase
 
   test "is found by any name, whatever the spacing, width or kana" do
     [ "水瀬はな", "水瀬　華子", "ミナセハナ", "俳優" ].each { |query| assert_includes Creator.matching(query), @creator, query }
+    [ "俳優 水瀬", "華子 はな" ].each { |query| assert_includes Creator.matching(query), @creator, query }
+    assert_empty Creator.matching("水瀬 作家")
     assert_empty Creator.matching("%")
   end
 

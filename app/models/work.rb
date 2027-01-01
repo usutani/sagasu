@@ -22,9 +22,26 @@ class Work < ApplicationRecord
   scope :oldest_first, -> { order(Arel.sql("works.released_on ASC NULLS LAST, works.id")) }
   scope :released_in, ->(year) { where(id: Release.where("released_on LIKE ?", "#{sanitize_sql_like(year)}%").select(:work_id)) }
 
-  # By title, or by any name of anyone credited.
+  # Each word may be in the title or in any name of anyone credited. Next to other words, it may also be
+  # the kind, as in "水瀬 映画". On its own it isn't, so that titles with "映画" in them aren't buried.
   scope :search, ->(query) do
-    matching(query).or(where(id: Credit.where(creator_id: Creator.kept.matching(query).select(:id)).select(:work_id)))
+    words = Searchable.words(query)
+
+    words.inject(all) do |works, word|
+      found = unscoped.including_word(word).or(unscoped.credited_to(Creator.kept.including_word(word)))
+      found = found.or(unscoped.where(kind: kinds_called(word))) if words.many?
+      works.merge(found)
+    end
+  end
+
+  scope :credited_to, ->(creators) { where(id: Credit.where(creator_id: creators.select(:id)).select(:work_id)) }
+
+  # "配信・映像" goes by either half.
+  def self.kinds_called(word)
+    KINDS.select do |kind|
+      name = I18n.t(kind, scope: "work.kinds")
+      [ name, *name.split("・") ].any? { |called| Searchable.fold(called) == word }
+    end
   end
 
   # Credits of creators in the trash stay out of sight.

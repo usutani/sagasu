@@ -31,4 +31,25 @@ class WorkTest < ActiveSupport::TestCase
     other = Creator.create!(names_attributes: [ { name: "別人" } ])
     assert_not Work.new(title: "a", credits_attributes: [ { creator_id: create_actor.id, name_id: other.names.first.id } ]).valid?
   end
+
+  test "searches for every word, in the title, the people credited or the kind" do
+    hanako = create_actor
+    ritsu = Creator.create!(names_attributes: [ { name: "遠野 律" } ])
+    film = create_work("冬の客", "2016", hanako, ritsu)
+    stage = create_work("冬の海", "2018", hanako)
+    stage.update!(kind: "stage")
+    video = create_work("映画の作り方", "2019")
+    video.update!(kind: "video")
+
+    { "水瀬 冬" => [ film, stage ], "冬　水瀬" => [ film, stage ], "水瀬 遠野" => [ film ], "水瀬 華子" => [ film, stage ],
+      "水瀬華子 客" => [ film ], "水瀬 映画" => [ film ], "ミナセ 舞台 冬" => [ stage ], "作り方 映像" => [ video ], "配信・映像 映画" => [ video ],
+      "映画" => [ video ], "水瀬 夏" => [], "% 冬" => [], "水瀬 ・ 客" => [ film ] }.each do |query, works|
+      assert_equal works, Work.search(query).order(:id).to_a, query
+    end
+
+    assert_equal [ stage ], Work.kept.where(kind: "stage").search("水瀬 冬").to_a
+    hanako.trash
+    assert_empty Work.kept.search("水瀬 冬")
+    assert_nothing_raised { Work.search(Array.new(3000) { |i| "語#{i}" }.join(" ")).to_a }
+  end
 end

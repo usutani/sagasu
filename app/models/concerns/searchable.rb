@@ -5,8 +5,11 @@ module Searchable
   included do
     before_save { self.search_text = searchable_words.compact_blank.map { Searchable.fold(_1) }.uniq.join("\n") }
 
-    scope :matching, ->(query) do
-      where "#{table_name}.search_text LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(Searchable.fold(query))}%"
+    # Has every one of the words, in any order. A name typed with a space is found with or without one.
+    scope :matching, ->(query) { Searchable.words(query).inject(all) { |records, word| records.including_word(word) } }
+
+    scope :including_word, ->(word) do
+      where "#{table_name}.search_text LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(word)}%"
     end
   end
 
@@ -17,6 +20,11 @@ module Searchable
 
       patterns.map { |pattern| where("char(10) || #{table_name}.search_text || char(10) LIKE ? ESCAPE '\\'", pattern) }.reduce(:or) || none
     end
+  end
+
+  # Capped, as each word adds to the query.
+  def self.words(query)
+    query.split(/[[:space:]]+/).map { |word| fold(word) }.compact_blank.uniq.first(10)
   end
 
   def self.fold(text)
